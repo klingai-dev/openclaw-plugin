@@ -2,6 +2,8 @@
 
 Use your global Kling AI account to generate images and videos in OpenClaw. The plugin connects to Kling AI's official MCP service through OAuth, with no API key required.
 
+For new creative requests, including prompt and storyboard writing, the plugin reads the complete tool declarations before matching an official workflow. Routing pauses if discovery is incomplete.
+
 [Global ClawHub](https://clawhub.ai/klingai-dev/plugins/kling-ai-global-openclaw) · [Official Kling MCP and CLI guide](https://kling.ai/app/mcp/guide) · [China edition README](https://github.com/klingai-dev/openclaw-plugin#readme)
 
 ## Quick start
@@ -207,7 +209,7 @@ npm run pack:release
 Install the local archive:
 
 ```bash
-openclaw plugins install --force --accept-capabilities ./dist/kling-ai-global-openclaw-1.1.29.zip
+openclaw plugins install --force --accept-capabilities ./dist/kling-ai-global-openclaw-1.1.30.zip
 ```
 
 See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for compatibility and validation details.

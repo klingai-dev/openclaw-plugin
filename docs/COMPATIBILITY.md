@@ -93,3 +93,7 @@ The entry Skill adds a coexistence rule for the universal plugin's `kling-ai-plu
 ## 1.1.29
 
 - The video Skill checks HDR and resolution against live MCP capabilities, sends the explicit HDR argument for eligible standard Kling 4.0 tool/model pairs, and includes HDR and resolution in the final settings.
+
+## 1.1.30
+
+- New creative requests match official workflows from the live catalog. Follow-up requests reuse the selected route. Required file reads verify the path and workflow version.
