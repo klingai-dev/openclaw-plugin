@@ -7,6 +7,15 @@ description: 用于在 OpenClaw 中处理可灵 AI 提示词、分镜、生成�
 
 只使用本包在 `https://klingai.com/mcp/plugin` 配置的可灵 MCP 服务。
 
+## Request routing
+
+Before applying creative guidance, follow [creative workflow routing](references/workflow-routing.md) for every new objective, including prompt-only writing, storyboards, and advertising plans. First check submission state: query a known `generationId` on its original connection; an attempted submission without a confirmed ID remains blocked. Reuse an existing `direct`, `bundled`, or `remote` route and its package/version and stage for continuation. Only an explicit request to preserve a completed plan and skip creative workflows selects direct execution; a detailed prompt alone does not.
+
+Obtain the configured connection's complete tool declarations, including all pagination. A search miss, similar-tool result, truncated result, or incomplete declaration does not prove that `skill_catalog` is absent. If complete declarations cannot be obtained, preserve the request and report the limitation, then pause routing before bundled creative steps. For text-only work, use currently accessible discovery without initiating login or querying models/credits.
+
+A loaded remote package owns creative instructions and required file reads; stop applying bundled creative guidance and defaults for that objective. Direct execution preserves the original prompt and confirmed settings and performs only necessary execution checks. The creative steps and defaults below apply only to the bundled route. Routing does not authorize generation, uploads, or extra deliverables.
+
+
 ## 实时 V4 能力
 
 选择任何生成模型前，遵循[能力发现](../kling-ai/references/capability-discovery.md)与[模型参数](../kling-ai/references/model-parameters.md)。主体库、动作库和上传操作遵循[素材流程](../kling-ai/references/asset-workflows.md)。这些实时规则优先于静态模型示例。
@@ -43,7 +52,7 @@ openclaw gateway restart
 
 ## 请求路由
 
-先判断当前交付是提示词或分镜、待确认的最终设置、已授权的生成，还是已有任务查询。仅创作时交付所需文本即结束，跳过账号查询、上传和生成邀约。缺少必需素材时只索取该素材并说明用途。提供最终设置前按实时能力校验。
+先判断当前交付是提示词或分镜、待确认的最终设置、已授权的生成，还是已有任务查询。仅创作时先完成只读目录发现与流程匹配，再交付所需文本即结束，跳过模型与余额查询、上传和生成邀约。缺少必需素材时只索取该素材并说明用途。提供最终设置前按实时能力校验。
 
 - 用户索取推荐提示词或用法示例时，参考[提示词与用法示例](references/prompt-examples.md)。
 - 图像提示词、可灵图片 4.0、连续组图、文生图、图生图、海报、封面、产品静物和图像概念请求交给 `kling-ai-generate-image`。

@@ -5,6 +5,9 @@ description: 用于编写或优化可灵 AI 图像提示词，以及在 OpenClaw
 
 # Kling AI 图像生成
 
+Before using the creative rules below, follow [creative workflow routing](../kling-ai/references/workflow-routing.md), including prompt-only work and direct Skill invocation. Continue an existing route without rediscovery. A selected remote package owns the objective; stop using bundled creative guidance and follow its entry and required files. On `direct`, preserve the original prompt/settings and use execution checks only. Apply the creative defaults below only on `bundled`. Incomplete tool discovery or catalog/read failure blocks automatic local fallback.
+
+
 仅使用在 `https://klingai.com/mcp/plugin` 配置的 MCP 所提供的实时工具和模式定义。
 
 仅写或优化提示词时，按[提示词构建](references/prompt-construction.md)判断是否需要修改，保留左侧文案留白等构图要求。需要进一步决定场景时再读[场景模式](references/scene-patterns.md)。交付提示词即结束。除非用户要求，否则省略模型、画幅、分辨率、数量建议和生成邀约，也无需查账号或上传。

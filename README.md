@@ -2,6 +2,8 @@
 
 用国内可灵账号在 OpenClaw 对话里生成图片和视频。插件通过 OAuth 连接可灵官方 MCP，无需 API Key。
 
+处理新的创作任务时，插件会先读取完整的工具声明，再匹配可用的官方工作流。只写提示词或分镜也会执行这项检查。工具声明不完整时会暂停匹配。
+
 [国内 ClawHub](https://clawhub.ai/klingai-dev/plugins/kling-ai-openclaw) · [可灵官方 MCP 与 CLI 指南](https://klingai.com/app/mcp/guide) · [海外版 README](https://github.com/klingai-dev/openclaw-plugin/tree/global#readme)
 
 ## 快速开始
@@ -202,7 +204,7 @@ npm run pack:release
 从本地 ZIP 安装：
 
 ```bash
-openclaw plugins install --force --accept-capabilities ./dist/kling-ai-openclaw-1.1.29.zip
+openclaw plugins install --force --accept-capabilities ./dist/kling-ai-openclaw-1.1.30.zip
 ```
 
 兼容性和验收范围见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
