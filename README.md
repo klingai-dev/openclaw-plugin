@@ -1,6 +1,6 @@
 # Kling AI for OpenClaw
 
-用国内可灵账号在 OpenClaw 对话里生成图片和视频。插件通过 OAuth 连接可灵官方 MCP，无需 API Key。
+用国内可灵账号在 OpenClaw 对话里生成图片、视频和音频。插件通过 OAuth 连接可灵官方 MCP，无需 API Key。
 
 处理新的创作任务时，插件会先读取完整的工具声明，再匹配可用的官方工作流。只写提示词或分镜也会执行这项检查。工具声明不完整时会暂停匹配。
 
@@ -105,6 +105,10 @@ openclaw config get mcp.apps.enabled
 - 查询账号、额度、任务状态和生成结果
 - 提交生成任务前展示最终参数和额度提示，确认后只提交一次
 
+## 音频生成与编辑
+
+可灵 Audio 1.0 支持对白、旁白、音乐、音效和环境音。快速模式生成混音，专业模式可按需下载 MP3 或 WAV 四轨 ZIP，并可继续编辑符合条件的作品。工具与模式以当前账号实时能力为准。
+
 ## 视频生成
 
 - **可灵 4.0（V4）** 支持文生视频、首帧／尾帧／中间关键帧图生视频，以及组合图片、视频、音频和 Element 主体的全能参考。支持 3–30 秒、720p，符合权限的账号可按实时声明选择 1080p 或 4K。
@@ -204,7 +208,7 @@ npm run pack:release
 从本地 ZIP 安装：
 
 ```bash
-openclaw plugins install --force --accept-capabilities ./dist/kling-ai-openclaw-1.1.30.zip
+openclaw plugins install --force --accept-capabilities ./dist/kling-ai-openclaw-1.1.31.zip
 ```
 
 兼容性和验收范围见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。

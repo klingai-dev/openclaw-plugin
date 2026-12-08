@@ -41,7 +41,9 @@
 - 检查 `maxItems`、`combinedItemCap`；对每项 `combinedItemCaps[]`，按真实输入计算 `whenAnyInputPrefixes` 与 `whenNoneInputPrefixes`，满足所有生效上限。按实际素材数计数，不按最大槽编号计数，Element 按声明计入。
 - 动作控制仍要求主体图片及唯一动作源。预览链接不是动作 ID。
 
-## 音频
+独立音频生成与专业作品编辑按[音频 Skill](../../kling-ai-generate-audio/SKILL.md)选择模式、核对源作品和音色绑定，并交付混音或分轨。
+
+## 视频声音与音频参考
 
 选模型时即检查必需的声音行为。静音需要声明可关闭声音或明确保证静音，并分别核对生成声音和源视频原声。缺少音频字段时，输出是否有声音未知。省略 `music_prompt` 也无法保证无配乐。用户没问声音且未发送声音控制时，省略声音结论。
 

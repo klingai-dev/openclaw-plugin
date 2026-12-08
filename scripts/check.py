@@ -8,7 +8,7 @@ SERVER = 'kling-ai'
 
 def check():
     package = json.loads((ROOT / 'package.json').read_text())
-    assert package['version'] == '1.1.30'
+    assert package['version'] == '1.1.31'
     assert package['openclaw']['extensions'] == ['./index.mjs']
     assert package['openclaw']['compat']['pluginApi'] == '>=2026.9.4'
     manifest = json.loads((ROOT / 'openclaw.plugin.json').read_text())
@@ -31,7 +31,10 @@ def check():
     assert not (ROOT / 'plugin.json').exists()
     assert not (ROOT / 'mcp.json').exists()
     skills = sorted((ROOT / 'skills').glob('*/SKILL.md'))
-    assert len(skills) == 3
+    assert {p.parent.name for p in skills} == {
+        'kling-ai', 'kling-ai-generate-image',
+        'kling-ai-generate-video', 'kling-ai-generate-audio',
+    }
     for skill in skills:
         text = skill.read_text()
         assert text.startswith('---\n')
@@ -44,6 +47,7 @@ def check():
         'skills/kling-ai/references/asset-workflows.md',
         'skills/kling-ai/references/mcp-contract.md',
         'skills/kling-ai-generate-video/references/model-routing.md',
+        'skills/kling-ai-generate-audio/references/audio-prompting-and-modes.md',
     ]
     for reference in required_references:
         assert (ROOT / reference).is_file(), reference
@@ -57,7 +61,7 @@ def check():
     for path in ROOT.rglob('*'):
         if path.is_file() and 'dist' not in path.relative_to(ROOT).parts:
             assert path.name not in {'.env', 'credentials.json', 'token.json'}, path
-    print('PASS: native manifest, OAuth MCP, three Skills, references and package boundaries')
+    print('PASS: native manifest, OAuth MCP, four Skills, references and package boundaries')
 
 
 if __name__ == '__main__':

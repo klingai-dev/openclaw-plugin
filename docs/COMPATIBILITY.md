@@ -11,7 +11,7 @@
 ## 已覆盖的静态检查
 
 - 原生插件清单、最小入口和远程 MCP 结构；单一国内端点和专属 server key。
-- 三个 Skill 的 frontmatter、宿主名称、引用文件及无旧 /mcp/plugin 地址。
+- 四个 Skill 的 frontmatter、宿主名称、引用文件及无旧 /mcp/plugin 地址。
 - 分发内容白名单与无本地 MCP runtime、凭据文件。
 - 本机 OpenClaw 2026.9.4 的实际格式检测与 MCP transport 解析。
 

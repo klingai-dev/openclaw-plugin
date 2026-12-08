@@ -25,6 +25,13 @@
 - 动作控制要求主体 `image`；来源只能是 `motionId` 或 `video` 之一，不能同时传入，预览 URL 不能作 ID。
 - 调用 `who_am_i` 并按所选模型定义设置 `motionDirection`、`resolution`、`keepOriginalSound`。`image_direction` 遵守实时来源时长约束，不把动作时长传入未声明的 `duration`。
 
+## 音色库与个人音色
+
+- 通过 `voice_list` 查个人音色 `userVoices` 与官方音色 `ttsVoices`，展示返回的名称、ID 和需要的试听信息。交互界面可用时交由界面选取。同名时请用户指定具体音色。官方音色只读。
+- 用户明确要求新建个人音色时，采用清晰的单人音频或视频，按当前工具声明核验时长、大小和名称限制。本地文件先按下方上传流程取得媒体 URL，再调用 `voice_create`（`url` 和可选的 `name`）。
+- 用户要求改名时，用 `voice_update` 传入选定个人音色的 `id` 和新名称。删除前确认目标音色，再调用 `voice_delete`。
+- 生成时按实际模型槽位的 `allowedInputTypes` 绑定 `{name, inputType: "VOICE_ID", voiceId}`。全能参考视频的同一音频槽位若同时支持 `URL` 与 `VOICE_ID`，二选一，两者均计入音频和总参考数量上限。文生音频与音频编辑的槽位命名不同，见[音频 Skill](../../kling-ai-generate-audio/SKILL.md)。
+
 ## 上传
 
 - 优先使用对话附件中模型接受的引用。实时工具接受公开 URL 时直接使用，无需下载；历史生成结果复用前通过原 `generationId` 刷新，不复用旧签名 URL。
