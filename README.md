@@ -1,6 +1,6 @@
 # Kling AI for OpenClaw
 
-Use your global Kling AI account to generate images and videos in OpenClaw. The plugin connects to Kling AI's official MCP service through OAuth, with no API key required.
+Use your global Kling AI account to generate images, videos, and audio in OpenClaw. The plugin connects to Kling AI's official MCP service through OAuth, with no API key required.
 
 For new creative requests, including prompt and storyboard writing, the plugin reads the complete tool declarations before matching an official workflow. Routing pauses if discovery is incomplete.
 
@@ -104,6 +104,10 @@ For raw tool text, check the setting, proxy, and session call path. A successful
 - Reference uploads, Elements, and motion library access
 - Account, credit, task status, and result queries
 - A final parameter and credit confirmation before each generation request
+
+## Audio generation and editing
+
+Kling Audio 1.0 supports dialogue, narration, music, effects, and ambience. Fast mode delivers a mix. Professional mode supports four-track MP3 or WAV ZIP downloads and follow-up editing on eligible works. Availability depends on the connected account.
 
 ## Video generation
 
@@ -209,7 +213,7 @@ npm run pack:release
 Install the local archive:
 
 ```bash
-openclaw plugins install --force --accept-capabilities ./dist/kling-ai-global-openclaw-1.1.30.zip
+openclaw plugins install --force --accept-capabilities ./dist/kling-ai-global-openclaw-1.1.31.zip
 ```
 
 See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for compatibility and validation details.

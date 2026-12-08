@@ -23,3 +23,5 @@ When the user leaves the model open, recommend compatible Kling 4.0 Omni-Ref for
 - For required silence, keep only pairs with a declared sound-off setting or an explicit silent-output guarantee. Missing audio fields, the text-to-video tool name, and a silent prompt supply no guarantee. Compatible text-only omni remains eligible. Keep the user’s model restriction while filtering.
 
 After selection, apply [model parameters](../../kling-ai/references/model-parameters.md), including conditional reference caps, Elements, and audio exclusivity. One multi-shot plan remains one task unless separate tasks were explicitly approved. The core Skill's billing, single-submission, and result rules apply to omni reference too.
+
+When an Omni-Ref model declares `VOICE_ID` for `audio_1` through `audio_3`, resolve the ID through the [voice library](../../kling-ai/references/asset-workflows.md#voice-library-and-personal-voices) and bind `{name, inputType: "VOICE_ID", voiceId}`. Voice IDs and URLs share the same audio slots and combined reference limits.

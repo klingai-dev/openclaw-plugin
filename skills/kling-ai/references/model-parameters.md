@@ -41,7 +41,9 @@ Apply only when using actual/required reference inputs or Elements. Read [asset 
 - Check `maxItems` and `combinedItemCap` when declared. For `combinedItemCaps[]`, evaluate `whenAnyInputPrefixes` and `whenNoneInputPrefixes` against actual inputs, and satisfy every applicable cap. Count actual items, not the highest numbered slot; count Elements as specified. Library storage capacity is separate from the number of references allowed in one generation.
 - Preserve the motion-control requirement for a subject image and exactly one supported motion source. Do not use a preview URL in place of a motion ID.
 
-## Sound and audio
+For standalone audio generation or edits, use the [audio Skill](../../kling-ai-global-generate-audio/SKILL.md) for live fast/pro modes, source-work and voice slots, and stem delivery.
+
+## Video sound and audio
 
 Check required sound behavior during model selection. Required silence needs a declared off value or an explicit silent-output guarantee. Check generated sound and source audio separately. Missing audio fields leave output behavior unknown. Omitting `music_prompt` does not guarantee no music. If the user did not ask about sound and no control was sent, omit audio claims.
 

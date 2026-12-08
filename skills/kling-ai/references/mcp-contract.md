@@ -5,7 +5,8 @@ This reference records only stable tool-level constraints. Always take models, d
 ## Tool groups
 
 - Discovery and account: `who_am_i`, `query_membership_and_credits`, `logout`
-- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `omni_ref_video`, `motion_control`, `query_tasks`
+- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `omni_ref_video`, `motion_control`, `text_to_audio`, `audio_edit`, `query_tasks`
+- Voice library: `voice_list`, `voice_create`, `voice_update`, `voice_delete`
 - Media and reuse: `file_upload`, `motion_library_list`, `element_create`, `element_list`, `element_get`, `element_update`, `element_delete`
 
 Call only tools that exist in the current tool list.
@@ -15,7 +16,7 @@ Call only tools that exist in the current tool list.
 - Generation tools normally use `model`, `arguments[]`, `inputs[]`, `rationale`, and `taskTraceId`; the live tool `inputSchema` defines the actual outer request and encoding. Omit unused inputs when allowed, but never omit required media.
 - Always send a top-level `model` using the exact canonical ID returned by `who_am_i` for the selected tool, even if the tool schema omits it from `required`. Missing, null, empty, or whitespace-only values are invalid. A model name in the prompt does not fill this field.
 - Each `arguments[]` item is `{name, value}`. Supply each required argument once, including `prompt` when required. Use an empty prompt only if the model allows it and it matches the user's intent. Encode values as strings when the schema requires it. Use the selected model's resolution field, enum, and conditions.
-- Each `inputs[]` item is `{name, inputType, url}`. Bind every slot the selected mode requires, such as `image_1` when declared. Use the exact schema literal for `inputType`, including uppercase `URL` when declared. Use the complete reference from a [successful upload](asset-workflows.md#local-media-uploads). Omit `inputs` only when there are no media inputs and the schema permits it.
+- URL inputs use `{name, inputType, url}`. For a declared voice slot, use `{name, inputType: "VOICE_ID", voiceId}`. Bind every slot the selected mode requires, such as `image_1` when declared. Use the exact schema literal for `inputType`, including uppercase `URL` when declared. Use the complete reference from a [successful upload](asset-workflows.md#local-media-uploads). Omit `inputs` only when there are no media inputs and the schema permits it.
 - `rationale` explains the user's objective and parameter choices. It does not replace the generation prompt.
 - `taskTraceId` is a UUIDv7. Reuse it for one objective and create a fresh value for an unrelated objective.
 

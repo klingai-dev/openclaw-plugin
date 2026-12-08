@@ -19,5 +19,9 @@ with ZipFile(output, 'w', ZIP_DEFLATED) as archive:
             archive.write(path, relative)
 with ZipFile(output) as archive:
     assert archive.testzip() is None
+    assert {
+        'skills/kling-ai-global-generate-audio/SKILL.md',
+        'skills/kling-ai-global-generate-audio/references/audio-prompting-and-modes.md',
+    }.issubset(archive.namelist())
     assert {'index.mjs', 'openclaw.plugin.json', 'package.json'}.issubset(archive.namelist())
 print(output)

@@ -54,6 +54,7 @@ class PackageTests(unittest.TestCase):
             'skills/kling-ai/references/model-parameters.md',
             'skills/kling-ai/references/asset-workflows.md',
             'skills/kling-ai-global-generate-video/references/model-routing.md',
+            'skills/kling-ai-global-generate-audio/references/audio-prompting-and-modes.md',
         ]:
             with self.subTest(reference=reference):
                 path = self.root / reference

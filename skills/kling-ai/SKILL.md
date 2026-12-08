@@ -1,6 +1,6 @@
 ---
 name: kling-ai
-description: Use for Kling AI / 可灵 in OpenClaw, including image or video prompts, storyboards, generation preparation and submission, task queries, uploads, Elements, motion library, credits, OAuth, and account switching. Excludes analysis of existing media alone.
+description: Use for Kling AI / 可灵 in OpenClaw, including image, video, or audio prompts, storyboards, generation preparation and submission, task queries, uploads, Elements, motion library, credits, OAuth, and account switching. Excludes analysis of existing media alone.
 ---
 
 # Kling AI
@@ -57,6 +57,7 @@ Identify the current deliverable first: a prompt or storyboard, final settings f
 - Route image prompts, Kling Image 4.0, image series, text-to-image, image-to-image, posters, covers, product stills, and image concepts to `kling-ai-global-generate-image`.
 - Use the [prompt and usage examples](references/prompt-examples.md) when users ask for suggested prompts or examples.
 - Route video prompts, V4 / V4 Flash, HDR video, text-to-video, image-to-video, omni reference, keyframes, audio-guided video, motion control, animation, camera movement, storyboards, and video concepts to `kling-ai-global-generate-video`.
+- For standalone audio prompts, generation, professional edits, or stem downloads, use the [audio Skill](../kling-ai-global-generate-audio/SKILL.md). Manage personal and official voices through the [voice library workflow](references/asset-workflows.md#voice-library-and-personal-voices).
 - Handle OAuth, sign-out and account switching, uploads, motions, Elements, credit queries, cross-media work, and task status in this skill.
 - Follow the result-query path for an existing task; do not create a new generation.
 - Follow [resuming after insufficient credits](references/tool-workflows.md#resume-after-insufficient-credits) when the user asks to continue after topping up. If they only say they topped up, check the balance.

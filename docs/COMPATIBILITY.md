@@ -9,7 +9,7 @@ References: [plugin installation](https://docs.openclaw.ai/cli/plugins/install),
 ## Static checks
 
 - Native plugin manifest, minimal entry point, and one global remote MCP endpoint
-- Frontmatter and local references for all three skills
+- Frontmatter and local references for all four skills
 - Distribution allowlist with no local MCP runtime or credential files
 - OpenClaw 2026.9.4 plugin format detection and MCP transport parsing
 
