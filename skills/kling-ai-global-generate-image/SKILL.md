@@ -52,7 +52,7 @@ When resuming after a top-up, follow the [resume workflow](../kling-ai/reference
 | Variation / restyle | Focused image-to-image | Lock every unspecified fact from the source and name the one dimension allowed to change. |
 | Status request | Read-only | Query the existing task; do not call a generation tool. |
 
-For an 8K Kling Image 4.0 series, first verify that the current image tool returns `kling-image-v4_0` and supports the requested combination of series mode, image count, and 8K. To generate three 8K images in one series, bind `story_mode=true`, `imageCount=3`, and `img_resolution=8k` as declared by the live schema. Setting the count alone produces variations of one composition. Describe each image in order and state what stays consistent across the set. If the combination is unavailable, explain the limit and let the user choose whether to adjust it.
+For a Kling Image 4.0 series, first verify in live `who_am_i` that the current image tool returns `kling-image-v4_0` and supports the requested combination of series mode, image count, and resolution (do not assume `8K` or `4K` is supported). To generate three images in one series, bind `story_mode=true`, `imageCount=3`, and a live-supported `img_resolution` value as declared by the live schema. Setting the count alone produces variations of one composition. Describe each image in order and state what stays consistent across the set. If the user requests an unsupported resolution such as `4K` or `8K`, or an unavailable combination, explain the limit and ask before changing resolution (never silently downgrade).
 
 Do not switch modes silently. An attached image does not automatically require image-to-image. Conversely, never downgrade an explicit image-to-image request to text-to-image after an upload or schema error.
 
@@ -60,7 +60,7 @@ Before calling a tool, check the selected mode, aspect ratio, reference roles, a
 
 ## Quality defaults
 
-- Use `2k` for normal delivery, `4k` for high-quality, commercial, advertising, fine-material, or crop-heavy work when supported, and `1k` only for drafts or speed-first requests.
+- Use live-supported `2k` for normal delivery, `4k` only when declared by `who_am_i` for high-quality, commercial, advertising, fine-material, or crop-heavy work, and `1k` only for drafts or speed-first requests. Do not assume `4k` or `8K` is supported; if the user requests an unsupported resolution such as `4K` or `8K`, explain the limit and ask before changing resolution (never silently downgrade).
 - When a live `quality` parameter exists, use medium for normal delivery, high for commercial work, and low only for drafts.
 - Choose aspect ratio by placement: `1:1` for square social or product images, `4:5` for feed portraits, `9:16` for stories or vertical covers, and `16:9` for banners or thumbnails.
 - Generate one image unless the user asks for more.

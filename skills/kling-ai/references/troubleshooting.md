@@ -28,6 +28,10 @@ Use only media references accepted by the current model. Upload only when a live
 - If the error says to retry with the same generation ID, recover status using only a `generationId` confirmed for this attempt. Use its mounted widget or follow the [existing-task query flow](tool-workflows.md#4-keep-one-refresh-owner). A source-work, upload, or other step's ID cannot identify this attempt. If no ID can be confirmed, keep `taskTraceId` and report unconfirmed creation and billing.
 - To locate a URL change, compare available samples from the same attempt's successful upload response, model tool arguments, and actual OpenClaw MCP request. Retain only redacted URL summaries and query parameter names, and record missing samples. `ResourceNotFound` alone does not identify where the failure occurred.
 
+## Gradual rollout / feature not yet enabled
+
+Audio 1.0 tools (`text_to_audio`, `audio_edit`, `voice_*`) and `VOICE_ID` binding in `omni_ref_video` are rolling out gradually. Always check live `tools/list` and `who_am_i` before calling those tools or uploading local files for `voice_create`. If a tool is absent from `tools/list`, `who_am_i` returns no models for it, or the server returns a rollout, allowlist, or permission refusal, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop. Do not ask the user to re-login, do not switch region or channel, do not retry, and do not call `feedback`.
+
 ## Model capability mismatch
 
 If a requested V4 model is missing, complete discovery across relevant video tools including `omni_ref_video`, then refresh `who_am_i` after reconnecting or entitlement changes. A filtered response cannot establish absence on unqueried tools. Report only that the current connection did not return a compatible model; do not claim the account lacks permission, guess an identifier, or submit a paid probe.

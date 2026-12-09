@@ -107,8 +107,8 @@ Read [tool workflows](references/tool-workflows.md) before generating, retrying,
 Use these only when the user does not specify an option and the live mode supports them:
 
 - For images, prefer Kling Image 4.0 when available to the current account and compatible. For video, prefer full-quality models, using fast, Turbo, or low-cost models when speed or cost is explicitly prioritized.
-- Images: `2k` for normal delivery, `4k` for commercial or detail-heavy work, and `1k` only for drafts or speed.
-- Video: `1080p` for normal delivery, `4k` for commercial, large-screen, or post-production work, and `720p` only for drafts, speed, cost, or mode limits.
+- Images: live-supported `2k` for normal delivery, `4k` only when declared by `who_am_i` for commercial or detail-heavy work, and `1k` only for drafts or speed. Do not assume `4k` or `8K` is supported; if the user requests an unsupported resolution such as `4K` or `8K`, explain the limit and ask before changing resolution (never silently downgrade).
+- Video: live-supported `1080p` for normal delivery, `4k` only when declared by `who_am_i` for commercial, large-screen, or post-production work, and `720p` only for drafts, speed, cost, or mode limits. Do not assume `4k` is supported; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution (never silently downgrade).
 - Duration: 5 seconds for one action or shot; 10 seconds for dialogue, singing, a complete product action, or two connected beats.
 - Text-to-video aspect ratio: `9:16` for vertical short video, `1:1` for square feeds, and `16:9` for landscape ads, web, or YouTube.
 - For image-to-video, pass the supported aspect ratio the user explicitly requests. Otherwise preserve first-frame composition unless the live tool requires a ratio.

@@ -16,6 +16,10 @@ For text-driven video, query `text_to_video`; for image-driven video or keyframe
 
 Host tool-name search must discover these candidates, not just the legacy entry point. Search results for `text_to_video` alone are not a complete tool inventory. Motion transfer must retain its subject-image and motion-source requirements. See [video model routing](../../kling-ai-global-generate-video/references/model-routing.md) before choosing a video model.
 
+## Audio candidates
+
+Check live `tools/list` and `who_am_i` BEFORE calling `text_to_audio`, `audio_edit`, `voice_*`, or binding `VOICE_ID` in `omni_ref_video` (especially before `voice_create` so you do not upload local files unnecessarily). Discover `text_to_audio` for a new track or `audio_edit` for an existing professional work, and confirm `who_am_i` returns a compatible model with its mode, count, prompt limits, and voice slots. If the required tool is absent from `tools/list`, `who_am_i` returns no models for it, or the server returns a rollout, allowlist, or permission refusal, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop (no re-login, no switching region/channel, no retry, no `feedback`). A standalone track needs an audio tool even when a video tool supports sound.
+
 ## Selection and visibility
 
 - A user-specified available model takes precedence if it meets the requirements. If the user leaves the model open, prefer a compatible Kling 4.0 model for normal delivery, prioritizing `omni_ref_video` where compatible. Prefer a compatible Kling 4.0 Flash model for drafts, speed, or credit savings. Match the two variants by live canonical names or declared aliases.

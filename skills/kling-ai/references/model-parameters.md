@@ -28,7 +28,7 @@ When the selected tool uses name/value pairs and the model supports these values
 
 Bind every explicit supported setting to an actual argument unless the model already fixes it to that value. Duration in a prompt does not override the model default. Pass a supported requested ratio even with a first frame. Keep references in the declared input slots. Before sending, check the serialized request against each explicit requirement. Report the effective submitted values afterward.
 
-For example, when the live model supports 4K HDR, pass separate entries `{"name":"hdr","value":"hdr"}` and `{"name":"resolution","value":"4k"}` in `arguments`. A request for 4K alone uses the declared `hdr` default.
+For example, when live `who_am_i` declares HDR support and an eligible HDR resolution (typically `1080p`, or another live-declared HDR resolution), pass separate entries `{"name":"hdr","value":"hdr"}` and `{"name":"resolution","value":"1080p"}` in `arguments`. Do not assume `4k` is supported unless `who_am_i` declares it. When HDR is not requested, use the declared `hdr` default. If the user asks for an unsupported resolution such as `4K` or `8K`, explain the limit and ask before changing resolution (never silently downgrade).
 
 ## References and Elements
 
