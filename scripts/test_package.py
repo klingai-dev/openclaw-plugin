@@ -35,7 +35,7 @@ class PackageTests(unittest.TestCase):
         prompts = [line.removeprefix('- ') for line in readme_block.splitlines() if line.startswith('- ')]
         self.assertEqual(len(prompts), 5)
         self.assertIn('可灵图片 4.0', prompts[0])
-        self.assertIn('8K', prompts[0])
+        self.assertNotIn('8K', prompts[0])
         self.assertIn('连续组图', prompts[0])
         self.assertIn('可灵 4.0 ', prompts[1])
         self.assertNotIn('可灵 4.0 Flash', prompts[1])
