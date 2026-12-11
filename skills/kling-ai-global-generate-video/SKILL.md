@@ -60,7 +60,7 @@ Before calling a tool, check mode, reference roles, duration, resolution, shot s
 
 ## Quality defaults
 
-- Use live-supported `1080p` for normal delivery, `4k` only when declared by `who_am_i` for high-quality, commercial, large-screen, or post-production work, and `720p` only for drafts, speed, cost, or modes that support no higher resolution. Do not assume `4k` is supported; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution (never silently downgrade).
+- Use live-supported `1080p` for normal delivery (and `720p` only for drafts, speed, cost, or modes that support no higher resolution); do not auto-escalate unrequested videos to `4k` as a quality tier, even on high-quality, commercial, large-screen, or post-production prompts—use `4k` only when explicitly requested by the user and declared by `who_am_i`. Do not assume `4k` is supported; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution (never silently downgrade).
 - Use 5 seconds for one action or shot; prefer 10 seconds for dialogue, singing, a complete product action, or two connected beats. Use longer durations only when supported and necessary.
 - Choose text-to-video aspect ratio by placement: `9:16` for vertical short video, `1:1` for square feeds, and `16:9` for landscape ads, web, or YouTube.
 - Pass an explicitly requested, supported ratio even with a first frame. With no requested ratio, preserve first-frame composition unless the live tool requires a ratio.

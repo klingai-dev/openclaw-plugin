@@ -60,7 +60,7 @@ Before calling a tool, check the selected mode, aspect ratio, reference roles, a
 
 ## Quality defaults
 
-- Use live-supported `2k` for normal delivery, `4k` only when declared by `who_am_i` for high-quality, commercial, advertising, fine-material, or crop-heavy work, and `1k` only for drafts or speed-first requests. Do not assume `4k` or `8K` is supported; if the user requests an unsupported resolution such as `4K` or `8K`, explain the limit and ask before changing resolution (never silently downgrade).
+- Use live-supported `2k` for normal delivery (and `1k` only for drafts or speed-first requests); do not auto-escalate unrequested images to `4k` or `8K` as a quality tier, even on high-quality, commercial, advertising, fine-material, or crop-heavy prompts—use `4k` or `8K` only when explicitly requested by the user and declared by `who_am_i`. Do not assume `4k` or `8K` is supported; if the user requests an unsupported resolution such as `4K` or `8K`, explain the limit and ask before changing resolution (never silently downgrade).
 - When a live `quality` parameter exists, use medium for normal delivery, high for commercial work, and low only for drafts.
 - Choose aspect ratio by placement: `1:1` for square social or product images, `4:5` for feed portraits, `9:16` for stories or vertical covers, and `16:9` for banners or thumbnails.
 - Generate one image unless the user asks for more.

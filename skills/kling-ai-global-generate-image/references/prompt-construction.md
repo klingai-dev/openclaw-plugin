@@ -36,7 +36,7 @@ Do not treat a style reference as an identity reference. State which visual trai
 
 - Preserve user-provided copy verbatim.
 - If the user agrees to add type later and a design tool is available, generate a text-free base image with intentional copy space.
-- If the user wants text in the generated image, include the exact copy and any requested placement, hierarchy, or language. For a single added title, preserve existing labels and leave unspecified fonts, colors, and margins to the model. Restrict other text only when the user asks. Check the output for text accuracy and legibility.
+- If the user wants text in the generated image, include the exact copy and any requested placement, hierarchy, or language. For a single added title, preserve existing labels and leave unspecified fonts, colors, and margins to the model. Add restrictions on other text only when requested. Check the output for text accuracy and legibility.
 
 ## Controlled variations
 
