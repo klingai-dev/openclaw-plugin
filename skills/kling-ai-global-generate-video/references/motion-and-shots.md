@@ -7,6 +7,11 @@
 - Resolve material omissions, ambiguities, or conflicts from the request and its references first. Clarify before submitting if essential intent is still unclear.
 - Change only the wording needed to make the requested edit or address the gap. Preserve the rest verbatim. Append ready-to-use wording as supplied. When adding only an ending, keep the requested action, timing, and final position; leave unspecified intervening motion to the model. Adjust only the necessary references if the generation tool requires specific asset syntax.
 
+## On-screen text
+
+- Keep finished prompts verbatim unless the user asks for edits. For new prompts, omit unrequested captions. Have the video model render a requested short title (up to 6 Chinese characters or 3 words) once. Skip any local title overlay.
+- For requested verbatim dialogue subtitles, keep speech in audio instructions and use `no burned-in subtitles, clean frame` for the picture. Burn a single track only after frame inspection confirms no existing subtitles. If inspection or editing is unavailable, offer a separate subtitle file.
+
 ## Motion-first prompt order
 
 Use the relevant items below when drafting or adding to a prompt. Put action and continuity first. Express abstract quality requests through visible choices in lighting, materials, depth of field, or composition.

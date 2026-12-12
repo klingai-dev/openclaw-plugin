@@ -5,7 +5,7 @@ description: Write or refine Kling AI image prompts, or prepare, generate, and e
 
 # Kling AI Image Generation
 
-Use only the live tools and mode definitions exposed by the MCP service configured at `https://kling.ai/mcp/plugin`.
+If asked to skip workflows and return text verbatim, return only that text, whitespace intact, without tool calls. Use only the live tools and mode definitions exposed by the MCP service configured at `https://kling.ai/mcp/plugin`. Before creative work, including prompt-only requests, follow [workflow routing](../kling-ai/references/workflow-routing.md). Use the creative guidance below only on the bundled route.
 
 For prompt-only requests, use [prompt construction](references/prompt-construction.md) to decide whether edits are needed. Read [scene patterns](references/scene-patterns.md) if scene decisions remain. Preserve composition requirements such as left-side copy space. Finish after delivering the prompt. Skip account discovery, uploads, and offers to generate. Include model, ratio, resolution, or count recommendations only if requested.
 

@@ -5,7 +5,7 @@ description: Plan and generate Kling AI / 可灵 videos in OpenClaw. Use for pro
 
 # Kling AI Video Generation
 
-Use only the live tools and mode definitions exposed by the MCP service configured at `https://kling.ai/mcp/plugin`.
+If asked to skip workflows and only return the original text, preserve every character and space. Use no tools and add no labels, quotes or commentary. Use only the live tools and mode definitions exposed by the MCP service configured at `https://kling.ai/mcp/plugin`. Before creative work, including prompt-only requests, follow [workflow routing](../kling-ai/references/workflow-routing.md). Use the creative guidance below only on the bundled route.
 
 ## Current deliverable
 

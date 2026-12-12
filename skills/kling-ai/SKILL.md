@@ -9,11 +9,11 @@ Use only the Kling AI MCP service configured by this package at `https://kling.a
 
 ## Request routing
 
-Before applying creative guidance, follow [creative workflow routing](references/workflow-routing.md) for every new objective, including prompt-only writing, storyboards, and advertising plans. First check submission state: query a known `generationId` on its original connection; an attempted submission without a confirmed ID remains blocked. Reuse an existing `direct`, `bundled`, or `remote` route and its package/version and stage for continuation. Only an explicit request to preserve a completed plan and skip creative workflows selects direct execution; a detailed prompt alone does not.
+Before applying creative guidance, follow [creative workflow routing](references/workflow-routing.md) for every new objective, including prompt-only writing, storyboards, and advertising plans. First check submission state: query a known `generationId` on its original connection; an attempted submission without a confirmed ID remains blocked. Reuse an existing `direct`, `bundled`, or `remote` route and its package/version and stage for continuation. Only an explicit request to preserve a completed plan and skip creative workflows selects direct execution; a detailed prompt alone does not. If asked to skip workflows and return text verbatim, return only that text, whitespace intact, without tool calls.
 
 Obtain the configured connection's complete tool declarations, including all pagination. A search miss, similar-tool result, truncated result, or incomplete declaration does not prove that `skill_catalog` is absent. If complete declarations cannot be obtained, preserve the request and report the limitation, then pause routing before bundled creative steps. For text-only work, use currently accessible discovery without initiating login or querying models/credits.
 
-A loaded remote package owns creative instructions and required file reads; stop applying bundled creative guidance and defaults for that objective. Direct execution preserves the original prompt and confirmed settings and performs only necessary execution checks. The creative steps and defaults below apply only to the bundled route. Routing does not authorize generation, uploads, or extra deliverables.
+Once a remote entry loads, read instructions only from that package. Stop reading all local Skills and references, including operational guides. Direct execution validates the original prompt and confirmed settings without local model routing. The creative steps and defaults below apply only to the bundled route. Routing does not authorize generation, uploads, or extra deliverables.
 
 
 ## Live V4 capabilities
@@ -48,7 +48,7 @@ If the session also has the universal plugin's `kling-ai-plugin` Skill (shown as
 
 - Do not apply `kling-ai-plugin` rules for `query_tasks` polling, `--poll`, mandatory extra text links, or additional previews. When a widget is mounted it is the sole owner of display and refresh: do not call `query_tasks` or `query_result` for the same submission, and do not produce a second card or repeated text.
 - Do not switch to the CLI or run a second channel in parallel; call the generation tool once per authorized submission.
-- Use `query_membership_and_credits` before generation as required by this skill's [tool workflow](references/tool-workflows.md). This read-only check does not create a result card.
+- On every route, finish capability, input, settings and authorization checks first. Before each generation or edit, call `query_membership_and_credits` alone on the same connection and wait. Recheck if another MCP call intervenes. Submit once only on a positive balance with no known shortfall. This read-only check does not create a result card. See the [bundled tool workflow](references/tool-workflows.md).
 
 ## Routing
 
