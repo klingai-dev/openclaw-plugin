@@ -9,11 +9,11 @@ description: 用于在 OpenClaw 中处理可灵 AI 提示词、分镜、生成�
 
 ## Request routing
 
-Before applying creative guidance, follow [creative workflow routing](references/workflow-routing.md) for every new objective, including prompt-only writing, storyboards, and advertising plans. First check submission state: query a known `generationId` on its original connection; an attempted submission without a confirmed ID remains blocked. Reuse an existing `direct`, `bundled`, or `remote` route and its package/version and stage for continuation. Only an explicit request to preserve a completed plan and skip creative workflows selects direct execution; a detailed prompt alone does not.
+Before applying creative guidance, follow [creative workflow routing](references/workflow-routing.md) for every new objective, including prompt-only writing, storyboards, and advertising plans. First check submission state: query a known `generationId` on its original connection; an attempted submission without a confirmed ID remains blocked. Reuse an existing `direct`, `bundled`, or `remote` route and its package/version and stage for continuation. Only an explicit request to preserve a completed plan and skip creative workflows selects direct execution; a detailed prompt alone does not. If asked to skip workflows and return text verbatim, return only that text, whitespace intact, without tool calls.
 
 Obtain the configured connection's complete tool declarations, including all pagination. A search miss, similar-tool result, truncated result, or incomplete declaration does not prove that `skill_catalog` is absent. If complete declarations cannot be obtained, preserve the request and report the limitation, then pause routing before bundled creative steps. For text-only work, use currently accessible discovery without initiating login or querying models/credits.
 
-A loaded remote package owns creative instructions and required file reads; stop applying bundled creative guidance and defaults for that objective. Direct execution preserves the original prompt and confirmed settings and performs only necessary execution checks. The creative steps and defaults below apply only to the bundled route. Routing does not authorize generation, uploads, or extra deliverables.
+Once a remote entry loads, read instructions only from that package. Stop reading all local Skills and references, including operational guides. Direct execution validates the original prompt and confirmed settings without local model routing. The creative steps and defaults below apply only to the bundled route. Routing does not authorize generation, uploads, or extra deliverables.
 
 
 ## 实时 V4 能力
@@ -48,7 +48,7 @@ openclaw gateway restart
 
 - 不执行 `kling-ai-plugin` 中的 `query_tasks` 轮询、`--poll`、必须追加文字链接、额外预览等要求；已有 widget 时它是唯一的展示和刷新所有者，不得为同一提交再调用 `query_tasks` 或 `query_result`，也不得再产生第二张卡片或重复文字。
 - 不改走 CLI，不并行使用第二条通道；每次获授权的提交只调用一次生成工具。
-- 生成前按本 Skill 的[工具流程](references/tool-workflows.md)调用 `query_membership_and_credits`。这是只读查询，不产生结果卡片。
+- 所有流程每次生成或编辑均须先核对实时能力、素材、参数和授权，最后单独调用同一连接的 `query_membership_and_credits`，等待余额为正且无明确不足才提交一次。中间若调用其他 MCP 工具，提交前重查余额。余额查询只读，不产生结果卡片。详见[本地工具流程](references/tool-workflows.md)。
 
 ## 请求路由
 
@@ -107,8 +107,8 @@ openclaw gateway restart
 仅在用户未指定其他选择且实时模式定义支持时使用。没有“草稿、预览、快速、省灵感值”等信号时，默认按可交付成片处理，不要为了节省资源静默降低质量：
 
 - 模型：图片优先使用当前账号可用且兼容的可灵图片 4.0。视频优先完整质量模型，用户重视速度或成本时优先兼容的极速、Turbo 或低成本模型。模型名称来自当次 `who_am_i`。
-- 图像：用户未指定分辨率时统一默认选择实时支持的 `2k`（仅在草稿或速度优先时选择 `1k`），严禁在高质量、商用、广告、精细材质或后期裁切等场景擅自将像素分辨率自动拉高至 `4k` 或 `8K`；仅当用户明确要求且 `who_am_i` 实时声明支持时才选择 `4k` 或 `8K`。不要默认假设支持 `4k` 或 `8K`，若实时模型默认值更高不要主动降级；若用户请求 `4K` 或 `8K` 等未支持分辨率，先说明限制并征询后再更改，绝不静默降级。
-- 视频：用户未指定分辨率时统一默认选择实时支持的 `1080p`（仅在草稿、快速、成本优先或目标模式仅支持 `720p` 时选择 `720p`），严禁在高质量、商用、大屏或后期等场景擅自将像素分辨率自动拉高至 `4k`；仅当用户明确要求且 `who_am_i` 实时声明支持时才选择 `4k`。不要默认假设支持 `4k`，若实时模型默认值更高不要主动降级；若用户请求 `4K` 等未支持分辨率，先说明限制并征询后再更改，绝不静默降级。
+- 图像：常规交付优先用实时支持的 `2k`，即使模型默认更高。草稿、速度或成本优先时可用 `1k`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k` 或 `8K`。指定规格不支持时先征询调整方案。
+- 视频：常规交付优先用实时支持的 `1080p`，即使模型默认更高。草稿、速度、成本优先或模型受限时可用 `720p`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k`。指定规格不支持时先征询调整方案。
 - 视频时长：一个动作或单一镜头用 `5` 秒；对白、演唱、完整产品动作或两个相连节拍优先 `10` 秒；复杂叙事只在实时模式支持且确有必要时使用更长时长。选择能完整表达内容的最短时长，不要把所有请求强行压成 5 秒。
 - 文生视频宽高比：从投放位置推导；竖版短视频用 `9:16`，方形信息流用 `1:1`，横版广告、网页或 YouTube 用 `16:9`。没有投放上下文时才使用 `16:9`。
 - 图生视频宽高比按用户明确指定且实时支持的值传入。未指定时保留首帧构图，实时工具要求比例时再选兼容值。

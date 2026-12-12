@@ -5,7 +5,7 @@ description: 用于在 OpenClaw 中规划和生成可灵 AI 视频，包括仅�
 
 # Kling AI 视频生成
 
-Before using the creative rules below, follow [creative workflow routing](../kling-ai/references/workflow-routing.md), including prompt-only work and direct Skill invocation. Continue an existing route without rediscovery. A selected remote package owns the objective; stop using bundled creative guidance and follow its entry and required files. On `direct`, preserve the original prompt/settings and use execution checks only. Apply the creative defaults below only on `bundled`. Incomplete tool discovery or catalog/read failure blocks automatic local fallback.
+If asked to skip workflows and only return the original text, preserve every character and space. Use no tools and add no labels, quotes or commentary. Before using the creative rules below, follow [creative workflow routing](../kling-ai/references/workflow-routing.md), including prompt-only work and direct Skill invocation. Continue an existing route without rediscovery. A selected remote package owns the objective; stop using bundled creative guidance and follow its entry and required files. On `direct`, preserve the original prompt/settings and use execution checks only. Apply the creative defaults below only on `bundled`. Incomplete tool discovery or catalog/read failure blocks automatic local fallback.
 
 
 仅使用在 `https://klingai.com/mcp/plugin` 配置的 MCP 所提供的实时工具和模式定义。
@@ -70,7 +70,7 @@ Before using the creative rules below, follow [creative workflow routing](../kli
 
 ## 质量优先的默认策略
 
-- 用户未指定分辨率时统一默认使用实时支持的 `1080p`（只有草稿、快速、成本优先或目标模式仅支持 `720p` 时使用 `720p`），严禁在高质量、商用、大屏或后期等场景擅自将像素分辨率自动拉高至 `4k`；仅当用户明确要求且 `who_am_i` 实时声明支持时才使用 `4k`。不要默认假设支持 `4k`，不要把模型更高的默认分辨率主动降级；若用户请求 `4K` 等未支持的分辨率，先说明限制并询问用户后再调整，绝不静默降级。
+- 常规交付优先用实时支持的 `1080p`，即使模型默认更高。草稿、速度、成本优先或模型受限时可用 `720p`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k`。指定规格不支持时先征询调整方案。
 - 一个动作或一个镜头使用 `5` 秒；对白、演唱、完整产品动作或两个相连节拍优先 `10` 秒；复杂叙事只在实时模式支持且确有必要时使用更长时长。选择能完成内容的最短时长。
 - 文生视频根据投放位置选择画幅：竖版短视频用 `9:16`，方形信息流用 `1:1`，横版广告、网页或 YouTube 用 `16:9`；没有投放上下文时才用 `16:9`。
 - 即使提供首帧，也要传入用户明确指定且受支持的画幅。未指定时保留首帧构图，实时工具要求比例时再选兼容值。

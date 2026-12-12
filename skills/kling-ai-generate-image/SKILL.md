@@ -5,7 +5,7 @@ description: 用于编写或优化可灵 AI 图像提示词，以及在 OpenClaw
 
 # Kling AI 图像生成
 
-Before using the creative rules below, follow [creative workflow routing](../kling-ai/references/workflow-routing.md), including prompt-only work and direct Skill invocation. Continue an existing route without rediscovery. A selected remote package owns the objective; stop using bundled creative guidance and follow its entry and required files. On `direct`, preserve the original prompt/settings and use execution checks only. Apply the creative defaults below only on `bundled`. Incomplete tool discovery or catalog/read failure blocks automatic local fallback.
+If asked to skip workflows and return text verbatim, return only that text, whitespace intact, without tool calls. Before using the creative rules below, follow [creative workflow routing](../kling-ai/references/workflow-routing.md), including prompt-only work and direct Skill invocation. Continue an existing route without rediscovery. A selected remote package owns the objective; stop using bundled creative guidance and follow its entry and required files. On `direct`, preserve the original prompt/settings and use execution checks only. Apply the creative defaults below only on `bundled`. Incomplete tool discovery or catalog/read failure blocks automatic local fallback.
 
 
 仅使用在 `https://klingai.com/mcp/plugin` 配置的 MCP 所提供的实时工具和模式定义。
@@ -63,7 +63,7 @@ Element 以所选模型声明的资源类型和绑定参数为准，包括实时
 
 ## 质量优先的默认策略
 
-- 用户未指定分辨率时统一默认使用实时 `who_am_i` 支持的 `2k`（只有草稿或速度优先时使用 `1k`），严禁在高质量、商用、广告、精细材质或后期裁切等场景擅自将像素分辨率自动拉高至 `4k` 或 `8K`；仅当用户明确要求且 `who_am_i` 声明支持时才使用 `4k` 或 `8K`。不要默认假设支持 `4k` 或 `8K`，若模型默认分辨率更高不要主动降级；若用户请求 `4K` 或 `8K` 等未支持的分辨率，先说明限制并征询用户后再修改，绝不静默降级。
+- 常规交付优先用实时支持的 `2k`，即使模型默认更高。草稿、速度或成本优先时可用 `1k`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k` 或 `8K`。指定规格不支持时先征询调整方案。
 - 当实时模型提供 `quality` 参数时，普通交付使用中档，高质量或商用需求使用高档，草稿才使用低档；参数值必须来自实时枚举。
 - 根据投放位置选择宽高比：`1:1` 用于方形社交媒体图或产品图，`4:5` 用于信息流竖图，`9:16` 用于故事或竖版封面，`16:9` 用于横幅或缩略图。
 - 用户没有要求多个结果时只生成 `1` 张；不要用批量近似图替代清晰的创意决策。
