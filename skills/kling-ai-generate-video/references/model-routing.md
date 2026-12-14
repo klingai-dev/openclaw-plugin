@@ -1,15 +1,38 @@
 # 视频入口与模型选择
 
-先遵循[能力发现](../../kling-ai/references/capability-discovery.md)，工具存在不代表某个模型可用。
+先遵循[能力发现](../../kling-ai/references/capability-discovery.md)并通过 `query_membership_and_credits` 核对会员状态；工具存在或模型在 `who_am_i` 中可见，不代表非会员账号能够执行。
+
+## 默认视频模型与默认分辨率／时长规则
+
+- **可见性与可用性严格服从实时 `who_am_i` 与账号会员状态：** 不要声称 `kling-video-v4_5_preview` 对非会员固定可见。不同账号下，`kling-video-v4_5_preview`（或 `draft_to_final_video`）可能在 `who_am_i`／`tools/list` 中**未出现（不可见）**，也可能在非会员的 `who_am_i` 中**出现（可见）但需要有效可灵会员才可执行**（返回 `"This feature is not available for the current account tier."` / `AUTH.MembershipNeed`）。绝不未经实时 `who_am_i` 假定 `kling-video-v4_5_preview` 存在，也绝不提交 `who_am_i` 未返回的模型 ID。
+
+当没有启用远程 `skill_catalog` 工作流且**用户未指定视频模型**时：
+
+1. **有效可灵会员且实时 `who_am_i` 包含 `kling-video-v4_5_preview`：**
+   - **纯文生视频（`text_to_video`）与单首帧／首尾帧图生视频（`image_to_video`，`first_image` 必填、不支持仅尾帧）：** 不含中间关键帧（`keyframe_*`）、参考视频、参考音频／`VOICE_ID` 或 Element 主体时，默认选用 **`kling-video-v4_5_preview`**，**默认分辨率 `1080p`、默认时长 `30s`（`1080p` + `30s`）**。
+   - **保留 4.5 Preview 默认参数：** 用户未指定分辨率或时长时保留 `1080p` 与 `30s`——**不得**用 4.0 等其他模型的 `5s`/`10s` 短时长选档覆盖 `30s` 默认，也**不得**降级为 `480p`（用户明确要求 `480p` 样片／预览／节省积分时可选 `480p`；若拿不到画像且实时 `who_am_i` 默认为 `480p`／`10s`，则遵循实时 `who_am_i`）。
+   - **多模态混合参考、中间关键帧或视频修改：** 多图、参考视频、参考音频／`VOICE_ID`、Element、中间关键帧（`keyframe_*`）以及已有视频修改/编辑默认选用 `omni_ref_video`（或关键帧 `image_to_video`）的可灵 4.0（`kling-video-v4_0`），速度或成本优先时选可灵 4.0 Flash（`kling-video-v4_0_flash`）。
+2. **当前账号不支持 `kling-video-v4_5_preview`（`who_am_i` 未返回，或 `query_membership_and_credits` 确认为非会员）：**
+   - 用户**未指定模型**时：自动回退／降级为该账号实时 `who_am_i` 中可用的兼容模型（如 `kling-video-v4_0` 或 `kling-video-v4_0_flash`），并在待确认设置方案中说明所选模型。
+   - 用户**明确指定可灵 4.5 / 4.5 Preview、单段 `>30s` 时长（31–45s）或 `draft_to_final_video`**（或调用已返回上述会员等级错误）时：**不得**静默切换模型，也**不得**只报错停止而无替代方案；说明当前账号不支持可灵 4.5 Preview（根据实时 `who_am_i` 与账号等级，需有效可灵会员），并提供**两个清晰选项**供用户选择（不重新登录、不切区、不自动重试、不调用 `feedback`）：
+     1. **方案一：开通／升级可灵会员** —— 前往可灵官网查看套餐并升级（优先使用 MCP `tools/list` 或 `query_membership_and_credits` 返回的动态官方链接，或访问 https://klingai.com/app/membership/membership-plan?r=26），升级后在当前会话继续；
+     2. **方案二：降级为当前账号可用模型** —— 切换为该账号实时 `who_am_i` 中可用的兼容模型（如 **可灵 4.0 `kling-video-v4_0`** 最高 30s／1080p，或 **可灵 4.0 Flash `kling-video-v4_0_flash`** 最高 20s／720p；原请求为 31–45s 时说明时长上限，原请求为 `draft_to_final_video` 时说明改用可用模型重新生成），在用户确认降级后再提交。
+3. **非 4.5 视频模型的默认规格：** `kling-video-v4_0`、`kling-video-v4_0_flash` 及测试 `fixture-video` 等非 4.5 模型保持常规交付默认 `1080p`（支持时）及 `5s`/`10s` 时长选档经验。使用实时返回的完整型号，并保留用户所需的数量和分辨率。
 
 | 完整发现结果 | 路由 |
 | --- | --- |
-| 无 `omni_ref_video` | 按意图与实时模型能力使用 `text_to_video`、`image_to_video` 或 `motion_control`，这些入口返回的新模型也有效。 |
-| 存在 `omni_ref_video` | 与相关视频入口共同查询模型，纯文本也包含它；用户要求优先，在兼容候选中推荐 V4。 |
-| 没有兼容 V4 | 用户允许其他模型时，选择兼容的实时默认模型。仅允许 V4 时，说明当前没有符合要求的配对并停止。 |
+| 有效会员且实时 `who_am_i` 包含 `kling-video-v4_5_preview` + 纯 `text_to_video` 或单首帧／首尾帧 `image_to_video`（未指定模型） | 默认选用 `kling-video-v4_5_preview`（`1080p` + `30s`；要求时可选 `480p` 样片；拿不到画像回退 `480p`／`10s`）。 |
+| `draft_to_final_video`（480p 样片转 1080p 正式片） | 有效会员且工具／模型可用：对已完成、未过期且 `canUpscaleFinal=true` 的作品传 `model: "kling-video-v4_5_preview"` 与 `arguments: [{"name": "source_work", "value": "<最新 workRef>"}]`（省略 `prompt` 与 `inputs`）。 |
+| 多模态参考、中间关键帧、视频修改，或当前账号不支持 `kling-video-v4_5_preview`（未指定模型） | 与 `text_to_video` / `image_to_video` 共同查询 `omni_ref_video`；默认或自动回退为实时 `who_am_i` 可用的 `kling-video-v4_0` 或 `kling-video-v4_0_flash`，并在方案中说明所选模型。 |
+| 不支持／非会员账号明确要求 4.5 Preview、31–45s 或 `draft_to_final_video` | 说明需有效可灵会员并提供**方案一**（通过实时 MCP 链接或 https://klingai.com/app/membership/membership-plan?r=26 升级后继续）与**方案二**（确认后降级为实时可用的 `kling-video-v4_0` / `kling-video-v4_0_flash`）。 |
 | 发现失败或明确请求不可满足 | 排查或说明限制，不静默降级、不删素材、不通过付费生成探测。 |
 
-普通交付优先推荐当前账号可用且兼容的可灵 4.0 全能参考；速度或成本优先时选择兼容的可灵 4.0 Flash。使用实时返回的完整型号，并保留用户所需的数量和分辨率。
+## 可灵 4.5 Preview 规格、帧规则、`sampleInfo` 与视频修改
+
+- **参数范围（`text_to_video` / `image_to_video` 上的 `kling-video-v4_5_preview`）：** `duration` `3`–`45`s（1s 步进；会员默认 `30`），`resolution` `1080p`（会员默认）或 `480p`（样片），`aspect_ratio` `auto`（默认）、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`，`imageCount` `1`–`4`（默认 `1`，`>1` 需 VIP），`prompt` 上限 `maxPromptTokens` `16000`。
+- **`image_to_video` 帧规则：** `first_image` **必填**；仅支持单首帧（`first_image`）或首尾帧（`first_image` + `tail_image`）；**不支持**无 `first_image` 的仅尾帧（`tail_image`）输入；传入 `first_image` 时允许显式空提示词 `""`；不支持中间 `keyframe_*`、参考音频/视频或 Element。
+- **`query_tasks` 样片元数据：** `480p` 样片返回 `sampleInfo`（`isSample`、`ttlDays`、`expireTime`、`isExpired`、`expireTip`）、`canUpscaleFinal` 和 `workRef`；无挂载 MCP App 的文本回落交付 `480p` 样片时，展示 `sampleInfo.expireTip`（或 `ttlDays`／`expireTime`）与 `canUpscaleFinal`。
+- **已有视频修改/编辑（`omni_ref_video`）：** 不存在独立的 `video_edit` 工具；视频修改固定使用 `omni_ref_video`（`kling-video-v4_0`，以 `works[].url` 传入 `video_1` `URL`，绝不用 `workRef`），要求短边 `>= 700px`（`inputs.video_*:shortEdgePx >= 700`）且时长 `3`–`30`s：`480p` 样片不可直接修改（须先经 `draft_to_final_video` 升至 `1080p`）；`1080p` 且 `<= 30s` 的视频可修改；`1080p` 且 `> 30s` 的视频不可修改。
 
 - 用户点名可灵 4.0（V4）或可灵 4.0 Flash（V4 Flash）时，按当前账号返回的完整型号分别匹配。标准版图生视频支持首帧、尾帧和中间关键帧，全能参考可组合图片、视频、音频和 Element。Flash 图生视频使用单张首帧，全能参考可组合图片、视频和 Element。独立音频参考需要模型声明的音频输入槽，同步声音和原声保留使用输出参数。
 - 纯文本可用全能参考的前提是所选模型允许无媒体输入，否则选兼容文生视频模型。

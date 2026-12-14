@@ -32,6 +32,10 @@ App 已挂载时由 App 刷新，模型不重复查询；没有 App 时返回文
 
 Audio 1.0 相关工具（`text_to_audio`、`audio_edit`、`voice_*`）以及 `omni_ref_video` 中的 `VOICE_ID` 绑定正在逐步灰度放量。在调用上述工具或为 `voice_create` 上传本地文件之前，必须先检查实时 `tools/list` 与 `who_am_i`。若工具未出现在 `tools/list`、`who_am_i` 未返回对应模型，或服务端返回灰度/白名单/权限拒绝，直接向用户说明该功能正在灰度放量、当前账号暂未开放并停止。不要让用户重新登录，不要切换站点或渠道，不要重试，也不要调用 `feedback`。
 
+## 可灵 4.5 Preview 与样片升级的可见性、回退及双方案引导
+
+`kling-video-v4_5_preview` 与 `draft_to_final_video` 的可见性与可用性严格以实时 `who_am_i` 及账号会员状态为准：部分账号在 `who_am_i`／`tools/list` 中**完全未出现（不可见）**，部分非会员账号虽在 `who_am_i` 中**可见但需有效可灵会员才可执行**（非会员调用会在计费前被拒绝，返回 `"This feature is not available for the current account tier."` / `AUTH.MembershipNeed`）。绝不未经实时 `who_am_i` 假定 `kling-video-v4_5_preview` 存在，也绝不提交 `who_am_i` 未返回的模型 ID。若当前账号不支持 `kling-video-v4_5_preview`（未出现在 `who_am_i` 或 `query_membership_and_credits` 确认为非会员）：当用户未指定视频模型时，自动回退／降级为该账号实时 `who_am_i` 可用的兼容模型（如 `kling-video-v4_0` 或 `kling-video-v4_0_flash`）并在建议设置中说明；当用户明确要求可灵 4.5 / 4.5 Preview、单段 `>30s` 时长（31–45s）、`imageCount > 1` 或 `draft_to_final_video`（或调用已返回上述会员等级错误）时，不要静默替换模型，也不要仅报错停止而不给替代选项，应向用户说明当前账号不支持可灵 4.5 Preview（需有效可灵会员）并提供**两个清晰选项**：① **开通／升级可灵会员**（优先使用 MCP `tools/list` 或 `query_membership_and_credits` 返回的动态官方链接，或访问国内站官方会员计划页 https://klingai.com/app/membership/membership-plan?r=26，升级后回到当前会话继续）；② **降级为当前账号可用模型**（切换为实时 `who_am_i` 可用的 **可灵 4.0 `kling-video-v4_0`** 最高 30s／1080p 或 **可灵 4.0 Flash `kling-video-v4_0_flash`** 最高 20s／720p，若原请求为 31–45s 则同步说明时长上限，若原请求为 `draft_to_final_video` 则说明改用可用模型重新生成，待用户确认降级后提交）。不要重新登录、不要切区、不要自动重试、不要调用 `feedback`。
+
 ## 模型能力不一致
 
 V4 未出现时，完成包含 `omni_ref_video` 的相关视频入口发现；重连或权益变化后刷新 `who_am_i`。过滤结果不能证明未查询工具不支持，只报告当前连接未返回兼容模型，不声称账号无权限、不猜模型 ID、不提交付费探测。
