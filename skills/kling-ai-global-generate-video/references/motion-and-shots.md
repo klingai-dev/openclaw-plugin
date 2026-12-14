@@ -42,11 +42,12 @@ Do not stack several camera-movement verbs into one five-second shot.
 
 For continuous hand-object action, frame the whole action path so the hands and object stay visible through the final handoff or placement.
 
-## Short-duration fit
+## Duration fit
 
 - 5 seconds: one action and one camera move.
 - 10 seconds: one action with setup and result, or two connected beats.
 - 15 seconds: a compact three-beat sequence when supported; otherwise one fully developed continuous shot.
+- 30–45 seconds (such as `kling-video-v4_5_preview`, which supports `3`–`45`s in 1s steps): developed continuous scenes or multi-beat progression. When duration is unspecified on `kling-video-v4_5_preview`, preserve its live `who_am_i` default (`30s` for active members, or `10s` fallback if user profile cannot be resolved)—do not override `kling-video-v4_5_preview`'s `30s` default with the `5s`/`10s` short-duration heuristic above.
 
 These are planning guidelines, not provider capabilities. Use only durations accepted by the live mode.
 

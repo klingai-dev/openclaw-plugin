@@ -111,7 +111,8 @@ Kling Audio 1.0 supports dialogue, narration, music, effects, and ambience. Fast
 
 ## Video generation
 
-- **Kling 4.0 (V4)** supports text-to-video, image-to-video with first, last, and intermediate keyframes, and Omni-Ref with images, videos, audio, and Elements. It supports 3–30 seconds at 720p, with `1080p` or other higher resolutions available when declared by `who_am_i` for eligible accounts.
+- **Kling 4.5 Preview (`kling-video-v4_5_preview`, visibility and availability governed by live `who_am_i` and active Kling membership)** supports pure text-to-video and first-frame or first-and-last-frame image-to-video for 3–45 seconds (1-second steps; active member default `1080p` + `30s`), plus `480p` drafts that can be upgraded to `1080p` finals via `draft_to_final_video`.
+- **Kling 4.0 (V4)** supports text-to-video, image-to-video with first, last, and intermediate keyframes, and Omni-Ref with images, videos, audio, and Elements (including modification of existing 1080p, 3–30-second videos). It supports 3–30 seconds at 720p, with `1080p` or other higher resolutions available when declared by `who_am_i` for eligible accounts.
 - **HDR video** is available with standard Kling 4.0 for text-to-video, image-to-video, and Omni-Ref. Ask for `1080p` HDR or another live-declared HDR resolution, and the plugin checks the connected account's live `who_am_i` model capabilities. 720p and Kling 4.0 Flash do not support HDR.
 - **Kling 4.0 Flash (V4 Flash)** is designed for fast generation. It supports text-to-video, image-to-video with a single first frame, and Omni-Ref with images, videos, and Elements. It supports 3–20 seconds at 720p.
 - Both Omni-Ref models support smart shot splitting, synchronized sound generation, and preservation of source-video audio. The two audio output settings are mutually exclusive. For a separate audio reference, select a Kling 4.0 Omni-Ref model that declares audio input.
@@ -120,7 +121,7 @@ Kling Audio 1.0 supports dialogue, narration, music, effects, and ambience. Fast
 
 When no image model is specified, prefer Kling Image 4.0 if it is available to the current account and fits the request. If 4.0 is unavailable or incompatible, prefer the image tool's compatible live default.
 
-When no video model is specified, prefer Kling 4.0 Omni-Ref if the connected account offers it and it fits the request. A compatible Flash model can serve requests that prioritize speed or credit savings. The plugin checks both text-to-video and Omni-Ref for text-only video requests.
+When no video model is specified (and no remote `skill_catalog` workflow is active), active Kling members whose live `who_am_i` includes `kling-video-v4_5_preview` default to Kling 4.5 Preview (`kling-video-v4_5_preview`, `1080p` + `30s`) for pure text-to-video and single-first-frame or first-and-last-frame image-to-video, and default to Kling 4.0 Omni-Ref (`kling-video-v4_0`) for mixed multimodal references, intermediate keyframes, or video modification (or Kling 4.0 Flash for speed and credit savings). Accounts that do not support `kling-video-v4_5_preview` (absent from live `who_am_i` or non-member tier) automatically fall back to a compatible live model such as `kling-video-v4_0` or `kling-video-v4_0_flash`.
 
 The plugin matches explicitly requested models by their full names in live discovery. Live model definitions govern settings, reference combinations, and billing.
 

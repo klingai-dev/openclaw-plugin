@@ -5,7 +5,7 @@ This reference records only stable tool-level constraints. Always take models, d
 ## Tool groups
 
 - Discovery and account: `who_am_i`, `query_membership_and_credits`, `logout`
-- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `omni_ref_video`, `motion_control`, `text_to_audio`, `audio_edit`, `query_tasks`
+- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `draft_to_final_video`, `omni_ref_video`, `motion_control`, `text_to_audio`, `audio_edit`, `query_tasks`
 - Voice library: `voice_list`, `voice_create`, `voice_update`, `voice_delete`
 - Media and reuse: `file_upload`, `motion_library_list`, `element_create`, `element_list`, `element_get`, `element_update`, `element_delete`
 
@@ -15,8 +15,10 @@ Call only tools that exist in the current tool list.
 
 - Generation tools normally use `model`, `arguments[]`, `inputs[]`, `rationale`, and `taskTraceId`; the live tool `inputSchema` defines the actual outer request and encoding. Omit unused inputs when allowed, but never omit required media.
 - Always send a top-level `model` using the exact canonical ID returned by `who_am_i` for the selected tool, even if the tool schema omits it from `required`. Missing, null, empty, or whitespace-only values are invalid. A model name in the prompt does not fill this field.
-- Each `arguments[]` item is `{name, value}`. Supply each required argument once, including `prompt` when required. Use an empty prompt only if the model allows it and it matches the user's intent. Encode values as strings when the schema requires it. Use the selected model's resolution field, enum, and conditions.
-- URL inputs use `{name, inputType, url}`. For a declared voice slot, use `{name, inputType: "VOICE_ID", voiceId}`. Bind every slot the selected mode requires, such as `image_1` when declared. Use the exact schema literal for `inputType`, including uppercase `URL` when declared. Use the complete reference from a [successful upload](asset-workflows.md#local-media-uploads). Omit `inputs` only when there are no media inputs and the schema permits it.
+- Each `arguments[]` item is `{name, value}`. Supply each required argument once, including `prompt` when required (up to `maxPromptTokens` `16000` on `kling-video-v4_5_preview`). Use an empty prompt `""` only if the model allows it and it matches the user's intent (for example, `kling-video-v4_5_preview` on `image_to_video` allows an explicit empty prompt `""` when required `first_image` is supplied). Encode values as strings when the schema requires it. Use the selected model's resolution field, enum, and conditions.
+- URL inputs use `{name, inputType, url}`. For a declared voice slot, use `{name, inputType: "VOICE_ID", voiceId}`. Bind every slot the selected mode requires, such as `image_1` on `omni_ref_video`, or required `first_image` on `kling-video-v4_5_preview` `image_to_video` (supports `first_image` alone or `first_image` + `tail_image`; tail-frame-only without `first_image` is NOT supported; no intermediate `keyframe_*`, reference audio/video, or Elements). Use the exact schema literal for `inputType`, including uppercase `URL` when declared. Use the complete reference from a [successful upload](asset-workflows.md#local-media-uploads). Omit `inputs` only when there are no media inputs and the schema permits it.
+- `draft_to_final_video` upgrades a completed, non-expired `480p` draft (`canUpscaleFinal=true` in `query_tasks`) to `1080p` final via top-level `model: "kling-video-v4_5_preview"` and `arguments: [{"name": "source_work", "value": "<latest workRef>"}]`; omit `prompt` and `inputs` (restored server-side). Requires active membership, user approval, and an immediate pre-submit `query_membership_and_credits` check.
+- Video modification / editing has no separate `video_edit` tool—it uses `omni_ref_video` (`kling-video-v4_0`) with `video_1` (`inputType: "URL"`) set to `works[].url` (never `workRef`), which requires short edge `>= 700px` (`inputs.video_*:shortEdgePx >= 700`) and 3–30s duration (`480p` drafts must be upgraded to `1080p` via `draft_to_final_video` first; `1080p` videos `<= 30s` can be modified; `1080p` videos `> 30s` cannot be modified).
 - `rationale` explains the user's objective and parameter choices. It does not replace the generation prompt.
 - `taskTraceId` is a UUIDv7. Reuse it for one objective and create a fresh value for an unrelated objective.
 
@@ -41,6 +43,6 @@ Follow [capability discovery](capability-discovery.md) before submission and reu
 ## Known results
 
 - A generation submission normally returns `generationId` and `status`, and may return `creditsConsumed`.
-- `query_tasks` normally returns task status, timestamps, and `works[]`. A work may include primary media, unwatermarked media, and cover URLs. Determine terminal state and media semantics from the live response.
+- `query_tasks` normally returns task status, timestamps, and `works[]`. A work may include primary media, unwatermarked media, and cover URLs; `480p` drafts on `kling-video-v4_5_preview` also return `sampleInfo` (`isSample`, `ttlDays`, `expireTime`, `isExpired`, `expireTip`), `canUpscaleFinal`, and `workRef`. Determine terminal state and media semantics from the live response.
 - Signed URLs may expire. Never log them or treat them as permanent asset identifiers.
 - For a tool without a public output schema, use the real response as returned. Do not invent fields or success states.

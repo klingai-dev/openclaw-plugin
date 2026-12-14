@@ -1,6 +1,6 @@
 ---
 name: kling-ai-global-generate-video
-description: Plan and generate Kling AI / 可灵 videos in OpenClaw. Use for prompts, storyboards, missing assets, final settings for approval, and text-to-video, image-to-video, omni reference, HDR video, keyframes, or motion control.
+description: Plan and generate Kling AI / 可灵 videos in OpenClaw. Use for prompts, storyboards, missing assets, final settings for approval, and text-to-video, image-to-video, 480p-to-1080p draft upgrades (draft_to_final_video), omni reference (including existing-video modification), Kling 4.5 Preview, HDR video, keyframes, or motion control.
 ---
 
 # Kling AI Video Generation
@@ -16,11 +16,22 @@ If asked to skip workflows and only return the original text, preserve every cha
 
 When preparing to generate, on first use or missing UI, follow the [shared MCP Apps setup check](../kling-ai/SKILL.md#mcp-apps-setup-check) before continuing.
 
-## Live V4 capabilities
+## Live V4 and 4.5 Preview capabilities
 
 Before selecting any generation model, follow [capability discovery](../kling-ai/references/capability-discovery.md) and [model parameters](../kling-ai/references/model-parameters.md). For Elements, motion library, or uploads, follow [asset workflows](../kling-ai/references/asset-workflows.md). These live rules supersede static model examples.
 
-When the user leaves the model open, prefer compatible Kling 4.0 Omni-Ref for normal delivery and compatible Kling 4.0 Flash for speed or credit savings. Follow [video model routing](references/model-routing.md) and discover `omni_ref_video` alongside `text_to_video` or `image_to_video`, including text-only requests. Match explicitly requested models by their full names and use the live tool/model pair.
+Follow [video model routing](references/model-routing.md) and combine live `who_am_i` discovery with `query_membership_and_credits` account-tier checks:
+
+- **Visibility and availability strictly follow live `who_am_i` and account membership:** Do not assume `kling-video-v4_5_preview` (or `draft_to_final_video`) is always visible to non-members. For some accounts `kling-video-v4_5_preview` (or `draft_to_final_video`) **may not appear in `who_am_i` / `tools/list` at all (invisible)**, while for other non-member accounts it **may appear in `who_am_i` (visible) but require an active Kling membership** (returning `"This feature is not available for the current account tier."` / `AUTH.MembershipNeed`). Never assume `kling-video-v4_5_preview` is present without checking live `who_am_i`, and never submit a model ID omitted from `who_am_i`.
+- **Default selection and parameters when the user leaves the video model unspecified (no active remote `skill_catalog` workflow):**
+  - **Active Kling member + `kling-video-v4_5_preview` present in live `who_am_i`:** For **pure text-to-video (`text_to_video`)** and **single-first-frame or first-and-tail-frame image-to-video (`image_to_video`, `first_image` required; tail-frame-only unsupported)** (without intermediate keyframes, reference video/audio, or Elements), default to **Kling 4.5 Preview (`kling-video-v4_5_preview`)** with **`1080p` resolution and `30s` duration (`1080p` + `30s`)**. Keep `1080p` and `30s` when unspecified (do **not** override `30s` with the `5s`/`10s` heuristic used for 4.0/other models; `480p` draft is optional when explicitly requested; if the user profile is unavailable and live `who_am_i` defaults to `480p` / `10s`, follow live `who_am_i`). Multi-image, video reference, audio/voice reference (`VOICE_ID`), Elements, intermediate keyframes (`keyframe_*`), and video modification default to **Kling 4.0 (`kling-video-v4_0`)** on `omni_ref_video` (or keyframe `image_to_video`), or **Kling 4.0 Flash (`kling-video-v4_0_flash`)** when speed or credit savings are prioritized.
+  - **Account does NOT support `kling-video-v4_5_preview` (absent from live `who_am_i`, or `query_membership_and_credits` confirms non-member):** Automatically fall back / downgrade to a compatible model available in that account's live `who_am_i` (such as `kling-video-v4_0` or `kling-video-v4_0_flash`) and state the chosen model in the proposed settings.
+- **Two-option guidance when the user explicitly requests 4.5 Preview (or a 31–45s single video, or `draft_to_final_video`) on an unsupported / non-member account:**
+  - Do **not** silently switch models and do **not** just stop with an error and no alternative. Explain that the current account does not support Kling 4.5 Preview (requires active Kling membership, per live `who_am_i` and account tier) and present **two clear options** for the user to choose (no re-login, no region switch, no automatic retry, no `feedback`):
+    1. **Option 1 — Upgrade / subscribe to Kling Membership:** Review plans and upgrade on the official Kling website (prefer any dynamic official URL returned by MCP `tools/list` or `query_membership_and_credits`, or visit https://kling.ai/app/membership/membership-plan?r=26), then continue in this session after upgrading;
+    2. **Option 2 — Downgrade to an available model:** Switch to a compatible model available in the account's live `who_am_i` (such as **Kling 4.0 `kling-video-v4_0`** up to 30s / 1080p, or **Kling 4.0 Flash `kling-video-v4_0_flash`** up to 20s / 720p; noting the duration cap if 31–45s was requested, or regenerating with an available model if `draft_to_final_video` was requested), and submit once the user confirms the downgrade.
+
+Match explicitly requested models by their full names and use the live tool/model pair. On `kling-video-v4_5_preview` (`duration` `3`–`45`s in 1s steps, member default `30`; `resolution` `1080p` member default or `480p` draft; `aspect_ratio` `auto` default, `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`; `imageCount` `1`–`4`, default `1`, `>1` VIP; `prompt` up to `maxPromptTokens` `16000`), `image_to_video` **requires** `first_image` (`first_image` alone or `first_image` + `tail_image`; tail-only without `first_image` is NOT supported; explicit empty prompt `""` allowed with `first_image`; no `keyframe_*`, reference audio/video, or Elements).
 
 Omni reference supports only the selected model's declared image, video, audio, Element, and keyframe combinations. Validate `elementSupport`, `combinedItemCaps`, and audio exclusivity (`enable_audio` / `keepOriginalSound`). A single-value `prefer_multi_shots` enum is not a guarantee about shot count. Preserve single-shot intent without sending unsupported values. Disclose per-second billing and included input-video duration when declared; never invent a rate.
 
@@ -49,7 +60,9 @@ When resuming after a top-up, follow the [resume workflow](../kling-ai/reference
 | User intent | Mode | Interpretation |
 | --- | --- | --- |
 | Text-to-video | Generation | Define the opening composition from text without a source image controlling the first frame. |
-| Image-to-video | Image-guided video | Use one or more images as first frame, last frame, identity, product, or visual references. Assign each input a role. |
+| Image-to-video | Image-guided video | Use one or more images as first frame, last frame, identity, product, or visual references. Assign each input a role (`first_image` is required on `kling-video-v4_5_preview`; tail-only is unsupported). |
+| 480p draft to 1080p final | `draft_to_final_video` | Upgrade a completed, non-expired `480p` draft (`canUpscaleFinal=true` in `query_tasks`) via `model: "kling-video-v4_5_preview"` and `arguments: [{"name": "source_work", "value": "<latest workRef>"}]` (omit `prompt` and `inputs`; active members only). |
+| Video modification / editing | `omni_ref_video` | No separate `video_edit` tool exists: pass `video_1` `URL` from `works[].url` (never `workRef`) on `kling-video-v4_0` (short edge `>= 700px`, 3–30s: `480p` drafts upgrade via `draft_to_final_video` first; `1080p` `<= 30s` supported; `1080p` `> 30s` unsupported). |
 | Motion control | Motion transfer | A subject image is required. Use either a library `motionId` or a source video, never both. |
 | Multi-shot / storyboard | One approved video plan | Divide timing and continuity deliberately. Do not submit one task per shot unless the user explicitly approves separate tasks. |
 | Status request | Read-only | Query the existing task; do not call a generation tool. |
@@ -60,8 +73,8 @@ Before calling a tool, check mode, reference roles, duration, resolution, shot s
 
 ## Quality defaults
 
-- Use live-supported `1080p` for normal delivery (and `720p` only for drafts, speed, cost, or modes that support no higher resolution); do not auto-escalate unrequested videos to `4k` as a quality tier, even on high-quality, commercial, large-screen, or post-production prompts—use `4k` only when explicitly requested by the user and declared by `who_am_i`. Do not assume `4k` is supported; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution (never silently downgrade).
-- Use 5 seconds for one action or shot; prefer 10 seconds for dialogue, singing, a complete product action, or two connected beats. Use longer durations only when supported and necessary.
+- Use live-supported `1080p` for normal delivery (and `720p` on 4.0/Flash, or `480p` draft on `kling-video-v4_5_preview` only when the user explicitly requests a `480p` draft / preview / lower credit cost or when `who_am_i` declares `480p` fallback for an unresolved profile); do not auto-escalate unrequested videos to `4k` as a quality tier, even on high-quality, commercial, large-screen, or post-production prompts—use `4k` only when explicitly requested by the user and declared by `who_am_i`. Do not assume `4k` is supported; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution (never silently downgrade).
+- On `kling-video-v4_5_preview` (`3`–`45`s in 1s steps), when duration is unspecified, preserve its live `who_am_i` default (`30s` for active members, or `10s` fallback if profile cannot be resolved)—do **not** override `30s` with the `5s`/`10s` heuristic. On non-4.5 video models (such as `kling-video-v4_0`, `kling-video-v4_0_flash`, and test `fixture-video`), keep 5 seconds for one action or shot and prefer 10 seconds for dialogue, singing, a complete product action, or two connected beats, using longer durations only when supported and necessary.
 - Choose text-to-video aspect ratio by placement: `9:16` for vertical short video, `1:1` for square feeds, and `16:9` for landscape ads, web, or YouTube.
 - Pass an explicitly requested, supported ratio even with a first frame. With no requested ratio, preserve first-frame composition unless the live tool requires a ratio.
 - Prefer one continuous shot for one moment. Use multiple shots only when the story changes place, time, scale, or information state, or when requested.
