@@ -37,7 +37,7 @@ class PackageTests(unittest.TestCase):
         self.assertIn('可灵图片 4.0', prompts[0])
         self.assertNotIn('8K', prompts[0])
         self.assertIn('连续组图', prompts[0])
-        self.assertIn('可灵 4.0 ', prompts[1])
+        self.assertIn('可灵 4.5 Preview', prompts[1])
         self.assertNotIn('可灵 4.0 Flash', prompts[1])
         self.assertIn('可灵 4.0 Flash', prompts[2])
 
