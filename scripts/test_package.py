@@ -33,13 +33,14 @@ class PackageTests(unittest.TestCase):
         reference_block = reference.split('## Prompt ideas\n\n', 1)[1].split('\n\n', 1)[0]
         self.assertEqual(readme_block, reference_block)
         prompts = [line.removeprefix('- ') for line in readme_block.splitlines() if line.startswith('- ')]
-        self.assertEqual(len(prompts), 5)
-        self.assertIn('Kling Image 4.0', prompts[0])
-        self.assertIn('series of three images', prompts[0])
-        self.assertNotIn('8K', prompts[0])
+        self.assertEqual(len(prompts), 7)
+        self.assertIn('Kling 4.5 Preview', prompts[0])
         self.assertIn('Kling 4.5 Preview', prompts[1])
-        self.assertNotIn('Kling 4.0 Flash', prompts[1])
-        self.assertIn('Kling 4.0 Flash', prompts[2])
+        self.assertIn('Kling 4.0 Omni-Ref', prompts[2])
+        self.assertIn('Kling 4.0 Omni-Ref', prompts[3])
+        self.assertIn('Kling Image 4.0', prompts[4])
+        self.assertNotIn('8K', prompts[4])
+        self.assertIn('concept stills', prompts[4])
 
     def test_rejects_second_region(self):
         path = self.root / 'openclaw.plugin.json'
