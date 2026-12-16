@@ -111,7 +111,7 @@ openclaw config get mcp.apps.enabled
 
 ## 视频生成
 
-- **可灵 4.5 Preview（`kling-video-v4_5_preview`，可见性与可用性以实时 `who_am_i` 及有效可灵会员状态为准）** 支持纯文生视频及首帧／首尾帧图生视频，时长 3–45 秒（步进 1 秒；有效会员默认 `1080p` + `30s`），可选 `480p` 样片并通过 `draft_to_final_video` 升级为 `1080p` 正式片。
+- **可灵 4.5 Preview（`kling-video-v4_5_preview`，可用性以实时 `who_am_i.availableModels` 为准）** 支持纯文生视频及首帧／首尾帧图生视频，时长 3–45 秒（步进 1 秒；有效会员实时 `who_am_i` 默认 `1080p` + `30s`，非会员默认 `480p` + `10s`，均以实时 `who_am_i` 默认值与约束为准），可选 `480p` 样片，有效会员可通过 `draft_to_final_video` 升级为 `1080p` 正式片。
 - **可灵 4.0（V4）** 支持文生视频、首帧／尾帧／中间关键帧图生视频，以及组合图片、视频、音频和 Element 主体的全能参考（含已有 1080p、3–30 秒视频修改）。支持 3–30 秒、720p，符合权限的账号可按实时 `who_am_i` 声明选择 `1080p` 或其他可用分辨率。
 - **HDR 输出** 适用于标准版可灵 4.0 的文生视频、图生视频和全能参考。可请求 `1080p` HDR 或其他实时声明的 HDR 分辨率，插件会按当前账号和模型的实时 `who_am_i` 声明核对支持情况。720p 和 4.0 Flash 不支持 HDR。
 - **可灵 4.0 Flash（V4 Flash）** 面向快速出片，支持文生视频、单张首帧图生视频，以及组合图片、视频和 Element 主体的全能参考。支持 3–20 秒、720p。
@@ -121,7 +121,7 @@ openclaw config get mcp.apps.enabled
 
 未指定图片模型时，优先使用当前账号可用且满足需求的可灵图片 4.0。4.0 不可用或不兼容时，优先使用图像入口返回的兼容默认模型。
 
-无远程 `skill_catalog` 工作流且未指定视频模型时：有效可灵会员且实时 `who_am_i` 包含 `kling-video-v4_5_preview` 时，在纯文生视频与单首帧／首尾帧图生视频默认选用可灵 4.5 Preview（`kling-video-v4_5_preview`，默认 `1080p` + `30s`），多模态混合参考、中间关键帧或视频修改默认选用可灵 4.0 全能参考（`kling-video-v4_0`，速度或成本优先时可选可灵 4.0 Flash）；不支持 `kling-video-v4_5_preview` 的账号（未出现在实时 `who_am_i` 或非会员账号）会自动回退到该账号实时 `who_am_i` 可用的 `kling-video-v4_0` 或 `kling-video-v4_0_flash`。
+无远程 `skill_catalog` 工作流且未指定视频模型时：只要实时 `who_am_i.availableModels` 包含 `kling-video-v4_5_preview`（无论会员或非会员），在纯文生视频与单首帧／首尾帧图生视频默认选用可灵 4.5 Preview（`kling-video-v4_5_preview`，并保留实时 `who_am_i` 默认分辨率与时长——会员默认 `1080p` + `30s`，非会员默认 `480p` + `10s`），多模态混合参考、中间关键帧或视频修改默认选用可灵 4.0 全能参考（`kling-video-v4_0`，速度或成本优先时可选可灵 4.0 Flash）；仅当实时 `who_am_i` 未返回 `kling-video-v4_5_preview` 时才自动回退到该账号实时 `who_am_i` 可用的 `kling-video-v4_0` 或 `kling-video-v4_0_flash`。
 
 点名模型时按当前账号返回的完整型号匹配，规格、素材组合和计费以实时模型定义为准。
 
@@ -133,7 +133,7 @@ openclaw config get mcp.apps.enabled
 - 使用可灵AI查看动作库，预览已保存的动作；选定后，用可用的动作控制模型将该动作应用到我提供的主体图片生成视频
 - 使用可灵AI将我提供的角色正面图和侧面图保存为第一个可复用主体，命名为“小白”，方便后续创作时保持角色一致
 
-可灵 4.5 Preview（及 480p 样片转 1080p 正片 `draft_to_final_video`）仅对有效可灵会员开放（且须在实时 `who_am_i` 中可见）。若当前账号为非会员或实时 `who_am_i` 未返回该模型，不得静默替换模型或盲目提交，须在提交前说明会员要求并提供两种方案供用户选择：（1）前往可灵官网会员页 `https://klingai.com/app/membership/membership-plan?r=26` 开通/升级会员后继续；（2）确认降级改用当前账号实时 `who_am_i` 中可用的模型（如可灵 4.0 `kling-video-v4_0` 最高 30 秒/1080p，或可灵 4.0 Flash `kling-video-v4_0_flash` 最高 20 秒/720p）。
+可灵 4.5 Preview 的可用模型、分辨率和时长上限以当前账号的实时 `who_am_i` 为准（会员默认 `1080p` + `30s`，非会员默认 `480p` + `10s`；480p 样片转 1080p 正片 `draft_to_final_video` 需有效可灵会员）。仅当实时 `who_am_i` 未返回该模型，或非会员明确请求 `1080p`、`30s`／`31–45s`、`draft_to_final_video` 等会员专属规格并触发服务端限制（`AUTH.MembershipNeed` / `"This feature is not available for the current account tier."`）时，不得静默替换模型或盲目提交，须说明限制并提供两种方案供用户选择：（1）前往可灵官网会员页 `https://klingai.com/app/membership/membership-plan?r=26` 开通/升级会员后继续；（2）确认改用当前账号实时 `who_am_i` 支持的 4.5 Preview 规格（如 `480p`/`10s`）或兼容模型（如可灵 4.0 `kling-video-v4_0` 或可灵 4.0 Flash `kling-video-v4_0_flash`）。
 
 提交前，插件会列出模型、尺寸或分辨率、时长、数量等最终参数，并说明会消耗可灵额度。收到明确确认后才会创建任务。
 

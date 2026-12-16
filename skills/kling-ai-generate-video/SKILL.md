@@ -23,18 +23,18 @@ If asked to skip workflows and only return the original text, preserve every cha
 
 选择任何生成模型前，遵循[能力发现](../kling-ai/references/capability-discovery.md)与[模型参数](../kling-ai/references/model-parameters.md)。主体库、动作库和上传操作遵循[素材流程](../kling-ai/references/asset-workflows.md)。这些实时规则优先于静态模型示例。
 
-先读[视频模型路由](references/model-routing.md)，结合实时 `who_am_i` 与 `query_membership_and_credits` 的会员状态执行选型：
+先读[视频模型路由](references/model-routing.md)，严格以实时 `who_am_i.availableModels` 执行选型：
 
-- **可见性与可用性严格服从实时 `who_am_i` 与会员状态：** 不要假定 `kling-video-v4_5_preview`（或 `draft_to_final_video`）对非会员固定可见——部分账号在 `who_am_i`／`tools/list` 中**完全不可见（未返回）**，部分非会员账号在 `who_am_i` 中**可见但需有效可灵会员才可执行**（调用返回 `"This feature is not available for the current account tier."` / `AUTH.MembershipNeed`）。绝不未经实时 `who_am_i` 假定 `kling-video-v4_5_preview` 存在，也绝不提交 `who_am_i` 未返回的模型 ID。
+- **可用性严格服从实时 `who_am_i.availableModels`（服务端权威）：** **绝不**因 `query_membership_and_credits` 显示非会员而在本地预拦 `kling-video-v4_5_preview`，也绝不提交 `who_am_i` 未返回的模型 ID。只要实时 `who_am_i` 返回 `kling-video-v4_5_preview`，会员与非会员均按下方默认规则选用，并遵循实时 `who_am_i` 声明的默认分辨率、默认时长与约束。
 - **未指定视频模型时的默认选型与参数（无远程 `skill_catalog` 工作流）：**
-  - **有效可灵会员且实时 `who_am_i` 包含 `kling-video-v4_5_preview`：** 纯文生视频（`text_to_video`）与单首帧／首尾帧图生视频（`image_to_video`，`first_image` 必填、不支持仅尾帧；无中间关键帧、参考视频/音频、Element）默认选用 **`kling-video-v4_5_preview`**，**默认分辨率 `1080p`、默认时长 `30s`（`1080p` + `30s`）**。用户未指定分辨率或时长时保留 `1080p` 与 `30s`（**不得**用 4.0 等其他模型的 `5s`/`10s` 短时长选档覆盖 `30s`，用户明确要求时可选 `480p` 样片；若拿不到画像且实时 `who_am_i` 默认为 `480p`／`10s`，则遵循实时 `who_am_i`）。多图、参考视频、参考音频／`VOICE_ID`、Element、中间关键帧（`keyframe_*`）及已有视频修改默认选用 `omni_ref_video`（或关键帧 `image_to_video`）的可灵 4.0（`kling-video-v4_0`，速度或成本优先时选 `kling-video-v4_0_flash`）。
-  - **当前账号不支持 `kling-video-v4_5_preview`（`who_am_i` 未返回，或 `query_membership_and_credits` 确认为非会员）：** 自动回退／降级为该账号实时 `who_am_i` 中可用的兼容模型（如 `kling-video-v4_0` 或 `kling-video-v4_0_flash`），并在待确认设置方案中说明所选模型。
-- **用户明确要求 4.5 Preview（或单段 31–45s 视频、`draft_to_final_video`）但当前账号不支持／非会员时的双方案引导：**
-  - **不得**静默切换模型，也**不得**只报错停止而不给替代路径。说明当前账号暂不支持可灵 4.5 Preview（根据实时 `who_am_i` 与账号等级，需有效可灵会员），并提供**两个清晰选项**供用户选择（不重新登录、不切区、不自动重试、不调用 `feedback`）：
+  - **实时 `who_am_i` 包含 `kling-video-v4_5_preview`（无论会员或非会员）：** 纯文生视频（`text_to_video`）与单首帧／首尾帧图生视频（`image_to_video`，`first_image` 必填、不支持仅尾帧；无中间关键帧、参考视频/音频、Element）默认选用 **`kling-video-v4_5_preview`**，并保留实时 `who_am_i` 返回的默认分辨率与时长（有效会员默认 `1080p` + `30s`，非会员默认 `480p` + `10s`）。**不得**把 `1080p` 或 `30s` 强加给实时 `who_am_i` 默认/上限为 `480p`/`10s` 的非会员，也**不得**用 4.0 等其他模型的 `5s`/`10s` 短时长选档覆盖会员的 `30s` 默认（会员在明确要求时可选 `480p` 样片）。多图、参考视频、参考音频／`VOICE_ID`、Element、中间关键帧（`keyframe_*`）及已有视频修改默认选用 `omni_ref_video`（或关键帧 `image_to_video`）的可灵 4.0（`kling-video-v4_0`，速度或成本优先时选 `kling-video-v4_0_flash`）。
+  - **实时 `who_am_i` 未返回 `kling-video-v4_5_preview`：** 自动回退为该账号实时 `who_am_i` 中可用的兼容模型（如 `kling-video-v4_0` 或 `kling-video-v4_0_flash`），并在待确认设置方案中说明所选模型。
+- **仅当请求的模型或规格受实际服务端会员门控时的双方案引导：**
+  - 仅在 `who_am_i` 未返回 `kling-video-v4_5_preview`，或非会员明确请求 `1080p`、`30s`／`31–45s`、`draft_to_final_video` 等会员专属规格并触发 `AUTH.MembershipNeed` / `"This feature is not available for the current account tier."` 时，**不得**静默切换模型，也**不得**只报错停止而不给替代路径。说明当前请求需要有效可灵会员，并提供**两个清晰选项**供用户选择（不重新登录、不切区、不自动重试、不调用 `feedback`）：
     1. **方案一：开通／升级可灵会员** —— 前往可灵官网查看套餐并升级（优先使用 MCP `tools/list` 或 `query_membership_and_credits` 返回的动态官方链接，或访问国内站官方会员计划页 https://klingai.com/app/membership/membership-plan?r=26），升级后可回到当前会话继续；
-    2. **方案二：降级为当前账号可用模型** —— 改用该账号实时 `who_am_i` 中可用的兼容模型（如 **可灵 4.0 `kling-video-v4_0`** 最高 30s／1080p，或 **可灵 4.0 Flash `kling-video-v4_0_flash`** 最高 20s／720p；若原请求为 31–45s 需同步说明时长上限，若原请求为 `draft_to_final_video` 则说明改用可用模型重新生成），待用户确认降级后再提交。
+    2. **方案二：改用当前账号实时支持的规格或模型** —— 继续使用 `kling-video-v4_5_preview` 的实时可用规格（如 `480p`/`10s`），或切换为实时 `who_am_i` 中可用的兼容模型（如 **可灵 4.0 `kling-video-v4_0`** 或 **可灵 4.0 Flash `kling-video-v4_0_flash`**；若原请求为 31–45s 或 `draft_to_final_video` 则同步说明限制与替代方式），待用户确认后再提交。
 
-点名模型时按完整型号匹配；使用实时返回的工具和模型配对。`kling-video-v4_5_preview`（`duration` `3`–`45`s、1s 步进、会员默认 `30`；`resolution` `1080p` 会员默认或 `480p` 样片；`aspect_ratio` `auto` 默认、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`；`imageCount` `1`–`4`、默认 `1`、`>1` 需 VIP；`prompt` 最长 `maxPromptTokens` `16000`）在 `image_to_video` 中要求 `first_image` **必填**（仅支持单首帧 `first_image` 或首尾帧 `first_image` + `tail_image`，**不支持**缺少 `first_image` 的单独 `tail_image`，传入 `first_image` 时允许显式空提示词 `""`，不支持中间 `keyframe_*`、参考音视频或 Element）。
+点名模型时按完整型号匹配；使用实时返回的工具和模型配对。`kling-video-v4_5_preview`（`duration` `3`–`45`s、1s 步进，会员默认 `30`、非会员默认 `10`；`resolution` 会员默认 `1080p`、非会员默认 `480p`，均以实时 `who_am_i` 为准；`aspect_ratio` `auto` 默认、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`；`imageCount` `1`–`4`、默认 `1`、`>1` 需 VIP；`prompt` 最长 `maxPromptTokens` `16000`）在 `image_to_video` 中要求 `first_image` **必填**（仅支持单首帧 `first_image` 或首尾帧 `first_image` + `tail_image`，**不支持**缺少 `first_image` 的单独 `tail_image`，传入 `first_image` 时允许显式空提示词 `""`，不支持中间 `keyframe_*`、参考音视频或 Element）。
 
 全能参考仅使用所选模型声明的图片、视频、音频、Element 和关键帧组合。检查 `elementSupport`、`combinedItemCaps` 及 `enable_audio` / `keepOriginalSound` 互斥。`prefer_multi_shots` 单值枚举不代表镜头数量保证，不得为单镜头意图传入非法值。实时定义声明按秒计费且包含输入视频时长时，确认前说明两点，不编造单价。
 
@@ -83,8 +83,8 @@ If asked to skip workflows and only return the original text, preserve every cha
 
 ## 质量优先的默认策略
 
-- 常规交付优先用实时支持的 `1080p`，即使模型默认更高。草稿、速度、成本优先或模型受限时，4.0/Flash 可用 `720p`，`kling-video-v4_5_preview` 仅在用户明确要求 `480p` 样片／预览／降低积分消耗（或拿不到画像且 `who_am_i` 声明回退 `480p`）时才用 `480p`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k`。指定规格不支持时先征询调整方案。
-- 在 `kling-video-v4_5_preview`（`3`–`45`s、1s 步进）上未指定时长时，保留其实时 `who_am_i` 默认时长（有效会员默认 `30` 秒；拿不到画像且 `who_am_i` 声明回退默认时为 `10` 秒），绝不用 `5s`/`10s` 短时长选档覆盖 `30s` 默认。非 4.5 视频模型（如 `kling-video-v4_0`、`kling-video-v4_0_flash` 及测试 `fixture-video`）保持原有经验：一个动作或一个镜头使用 `5` 秒；对白、演唱、完整产品动作或两个相连节拍优先 `10` 秒；复杂叙事只在实时模式支持且确有必要时使用更长时长。
+- 常规交付保持 `<=1080p`，优先用实时支持的 `1080p`，即使模型默认更高（绝不自动升档至 `4k`/`8k`），同时尊重更低的实时 `who_am_i` 默认分辨率与上限——非会员在 `kling-video-v4_5_preview` 上实时 `who_am_i` 默认/上限为 `480p` 时保留 `480p`，不得强行切到 `1080p`；会员在实时支持 `1080p` 时常规交付用 `1080p`（明确要求 `480p` 样片／预览／降低积分消耗时可选 `480p`）。草稿、速度、成本优先或模型受限时，4.0/Flash 可用 `720p`。仅在用户明确要求或已确认且 `who_am_i` 支持时使用 `4k`。指定规格不支持时先征询调整方案。
+- 在 `kling-video-v4_5_preview`（`3`–`45`s、1s 步进）上未指定时长时，严格保留其实时 `who_am_i` 默认时长（有效会员默认 `30` 秒，非会员默认 `10` 秒），绝不用 `5s`/`10s` 短时长选档覆盖会员的 `30s` 默认，也绝不把 `30s` 强加给 `who_am_i` 默认/上限为 `10s` 的非会员。非 4.5 视频模型（如 `kling-video-v4_0`、`kling-video-v4_0_flash` 及测试 `fixture-video`）保持原有经验：一个动作或一个镜头使用 `5` 秒；对白、演唱、完整产品动作或两个相连节拍优先 `10` 秒；复杂叙事只在实时模式支持且确有必要时使用更长时长。
 - 文生视频根据投放位置选择画幅：竖版短视频用 `9:16`，方形信息流用 `1:1`，横版广告、网页或 YouTube 用 `16:9`；没有投放上下文时才用 `16:9`。
 - 即使提供首帧，也要传入用户明确指定且受支持的画幅。未指定时保留首帧构图，实时工具要求比例时再选兼容值。
 - 单一时刻优先使用一个连续镜头。只有在明确存在叙事推进、多个地点或时间，或者用户要求一个序列时，才使用多镜头。
