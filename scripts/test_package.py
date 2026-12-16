@@ -33,13 +33,14 @@ class PackageTests(unittest.TestCase):
         reference_block = reference.split('## 建议提示词\n\n', 1)[1].split('\n\n', 1)[0]
         self.assertEqual(readme_block, reference_block)
         prompts = [line.removeprefix('- ') for line in readme_block.splitlines() if line.startswith('- ')]
-        self.assertEqual(len(prompts), 5)
-        self.assertIn('可灵图片 4.0', prompts[0])
-        self.assertNotIn('8K', prompts[0])
-        self.assertIn('连续组图', prompts[0])
+        self.assertEqual(len(prompts), 7)
+        self.assertIn('可灵 4.5 Preview', prompts[0])
         self.assertIn('可灵 4.5 Preview', prompts[1])
-        self.assertNotIn('可灵 4.0 Flash', prompts[1])
-        self.assertIn('可灵 4.0 Flash', prompts[2])
+        self.assertIn('可灵 4.0 全能参考', prompts[2])
+        self.assertIn('可灵 4.0 全能参考', prompts[3])
+        self.assertIn('可灵图片 4.0', prompts[4])
+        self.assertNotIn('8K', prompts[4])
+        self.assertIn('概念组图', prompts[4])
 
     def test_no_widget_multi_work_delivery_contract(self):
         skill = (self.root / 'skills/kling-ai/SKILL.md').read_text()
