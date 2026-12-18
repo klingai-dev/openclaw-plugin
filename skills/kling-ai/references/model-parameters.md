@@ -49,7 +49,7 @@ For standalone audio generation or edits, use the [audio Skill](../../kling-ai-g
 
 Check required sound behavior during model selection. Required silence needs a declared off value or an explicit silent-output guarantee. Check generated sound and source audio separately. Missing audio fields leave output behavior unknown. Omitting `music_prompt` does not guarantee no music. If the user did not ask about sound and no control was sent, omit audio claims.
 
-- Distinguish newly generated sound, preserved source-video audio, silence, dialogue, and narration. Map them only to declared controls and values; a tool-level audio description does not establish support for every model.
+- Distinguish newly generated sound, preserved source-video audio, silence, dialogue, and narration. Follow live `who_am_i` (`description`, `arguments[]`) for audio/SFX behavior (including prompt-driven native audio when no separate audio toggle is declared), and map parameter fields only to declared controls and values; a tool-level audio description does not establish support for every model.
 - If the model makes `enable_audio` and `keepOriginalSound` mutually exclusive, never enable both. Only send either field if declared. Explain incompatible user requirements rather than hiding the conflict in the prompt.
 - Audio references use only declared audio slots, formats, duration limits, and reference syntax. Never pass audio through image/video slots or assume that accepting audio guarantees voice cloning or exact speech.
 - Preserve user-supplied dialogue verbatim, including speaker, language, tone, and order. Narration does not become on-screen dialogue, and dialogue does not automatically authorize subtitles or slogans.
