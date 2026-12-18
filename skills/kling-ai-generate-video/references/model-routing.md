@@ -4,14 +4,14 @@
 
 ## 默认视频模型与默认分辨率／时长规则
 
-- **可用性严格服从实时 `who_am_i.availableModels`（服务端权威）：** **绝不**把 `query_membership_and_credits` 显示非会员视为“账号不支持 `kling-video-v4_5_preview`”，也绝不提交 `who_am_i` 未返回的模型 ID。只要实时 `who_am_i` 包含 `kling-video-v4_5_preview`，会员与非会员均默认可用，并遵循实时 `who_am_i` 返回的默认分辨率、默认时长与约束。
+- **可用性、字段级能力与远程工作流指针严格服从实时 `who_am_i`（服务端权威）：** **绝不**把 `query_membership_and_credits` 显示非会员视为“账号不支持 `kling-video-v4_5_preview`”，也绝不提交 `who_am_i` 未返回的模型 ID。模型能力、支持的输入组合、音频／音效行为（含未声明独立声音开关时的提示词驱动原生音频）及远程工作流指针均以实时 `who_am_i`（`description`、`inputs[].description`、`arguments[]`）为准，优先于本插件静态摘要：当实时 `who_am_i` 指示为所请求能力（如多图参考或专项流程）调用特定 `skill_catalog` 工作流 ID 时，直接以该精确 ID 调用 `skill_catalog` 并遵循加载后的工作流（工具 Schema 声明顶层 `workflowSource` 时按声明传入），不得本地拦截或强行改换其他模型／工具。只要实时 `who_am_i` 包含 `kling-video-v4_5_preview`，会员与非会员均默认可用，并遵循实时 `who_am_i` 返回的默认分辨率、默认时长与约束。
 
 当没有启用远程 `skill_catalog` 工作流且**用户未指定视频模型**时：
 
 1. **实时 `who_am_i` 包含 `kling-video-v4_5_preview`（无论会员或非会员）：**
    - **纯文生视频（`text_to_video`）与单首帧／首尾帧图生视频（`image_to_video`，`first_image` 必填、不支持仅尾帧）：** 不含中间关键帧（`keyframe_*`）、参考视频、参考音频／`VOICE_ID` 或 Element 主体时，默认选用 **`kling-video-v4_5_preview`**。
    - **严格保留实时 `who_am_i` 默认分辨率与时长：** 有效会员默认 `1080p` + `30s`，非会员默认 `480p` + `10s`（均以实时 `who_am_i` 返回为准）。**不得**把 `1080p` 或 `30s` 强加给实时 `who_am_i` 默认/上限为 `480p`/`10s` 的非会员；也**不得**用 4.0 等其他模型的 `5s`/`10s` 短时长选档覆盖会员的 `30s` 默认，或把会员默认 `1080p` 静默降为 `480p`（用户明确要求 `480p` 样片／预览／节省积分时可选 `480p`）。
-   - **多模态混合参考、中间关键帧或视频修改：** 多图、参考视频、参考音频／`VOICE_ID`、Element、中间关键帧（`keyframe_*`）以及已有视频修改/编辑默认选用 `omni_ref_video`（或关键帧 `image_to_video`）的可灵 4.0（`kling-video-v4_0`），速度或成本优先时选可灵 4.0 Flash（`kling-video-v4_0_flash`）。
+   - **多模态混合参考、中间关键帧或视频修改：** 先检查实时 `who_am_i` 是否为所请求能力（如多图参考）声明了 `skill_catalog` 工作流指针，有则按该精确 ID 调用 `skill_catalog` 并遵循加载后的工作流；未声明此类指针时，多图、参考视频、参考音频／`VOICE_ID`、Element、中间关键帧（`keyframe_*`）以及已有视频修改/编辑默认选用 `omni_ref_video`（或关键帧 `image_to_video`）的可灵 4.0（`kling-video-v4_0`），速度或成本优先时选可灵 4.0 Flash（`kling-video-v4_0_flash`）。
 2. **实时 `who_am_i` 未返回 `kling-video-v4_5_preview`，或请求规格触发实际服务端会员门控：**
    - 用户**未指定模型**且 `who_am_i` 未返回 `kling-video-v4_5_preview` 时：自动回退为该账号实时 `who_am_i` 中可用的兼容模型（如 `kling-video-v4_0` 或 `kling-video-v4_0_flash`），并在待确认设置方案中说明所选模型。
    - 仅当请求的模型或规格受实际服务端门控限制（例如 `kling-video-v4_5_preview` 未出现在 `who_am_i`，或非会员明确要求 `1080p`、`30s`／`31–45s`、`draft_to_final_video` 并触发 `AUTH.MembershipNeed` / `"This feature is not available for the current account tier."`）时：**不得**静默切换模型，也**不得**只报错停止而无替代方案；说明当前请求需要有效可灵会员，并提供**两个清晰选项**供用户选择（不重新登录、不切区、不自动重试、不调用 `feedback`）：

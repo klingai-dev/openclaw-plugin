@@ -13,7 +13,7 @@
 
 ## 请求
 
-- 常见顶层字段为 `model`、`arguments[]`、`inputs[]`、`rationale`、`taskTraceId`，实际结构与编码服从实时 `inputSchema`。
+- 常见顶层字段为 `model`、`arguments[]`、`inputs[]`、`rationale`、`taskTraceId`（遵循 `skill_catalog` 工作流且实时工具 `inputSchema` 声明时，还包含顶层 `workflowSource`），实际结构与编码服从实时 `inputSchema`。实时 `who_am_i`（`description`、`inputs[].description`、`arguments[]`）声明的能力、输入组合、原生音频行为与远程工作流指针优先于静态摘要或示例。
 - 每次生成都显式传顶层 `model`，逐字使用 `who_am_i` 为所选工具返回的规范 ID，即使工具 Schema 的 `required` 未列出该字段。必填值不能是 `null`、空串或纯空白，写在提示词里也不能替代顶层字段。
 - `arguments[]` 项为 `{name,value}`。逐项补齐模型要求的参数，包括 `prompt`（`kling-video-v4_5_preview` 最长 `maxPromptTokens` 为 `16000`）；只有模型明确允许且符合用户意图时才用空提示词 `""`（如 `kling-video-v4_5_preview` 的 `image_to_video` 在传入必填 `first_image` 时允许显式空提示词 `""`）。按工具要求编码字符串，每个参数名只传一次。分辨率按所选模型的字段、枚举和适用条件填写。
 - URL 输入项为 `{name,inputType,url}`；音色槽位可按声明传入 `{name,inputType:"VOICE_ID",voiceId}`，必须绑定本模式要求的素材槽位，如 `omni_ref_video` 声明必填的 `image_1`，或 `kling-video-v4_5_preview` 在 `image_to_video` 下必填的 `first_image`（仅支持单首帧 `first_image` 或首尾帧 `first_image` + `tail_image`，不支持缺少 `first_image` 的单独 `tail_image`，不支持中间 `keyframe_*`、参考音视频或 Element）。按实时 Schema 的字面值填写 `inputType`，声明 `URL` 时保持大写。上传成功后按[上传规则](asset-workflows.md#上传)使用完整 URL；模式不需要素材且 Schema 允许时省略 `inputs`。
