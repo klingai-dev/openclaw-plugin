@@ -1,8 +1,8 @@
 {
   "name": "kling-ai-global-openclaw",
-  "version": "1.1.39",
+  "version": "1.1.40",
   "type": "module",
-  "description": "Generate and edit images, create image series, make videos with Kling 4.5 Preview, Kling 4.0, and Kling 4.0 Flash, and generate or edit audio with Kling Audio 1.0 through the official Kling AI MCP.",
+  "description": "🔥 Kling 4.5 Preview (3–45s cinematic video, native audio, 480p-to-1080p draft upgrade & multi-image ref) — Generate & edit images (Kling Image 4.0), videos (Kling 4.5 Preview / 4.0 / 4.0 Flash), and audio (Kling Audio 1.0) with Elements & Motion Control via official Kling AI MCP.",
   "license": "MIT",
   "repository": {
     "type": "git",
