@@ -4,7 +4,7 @@ Use this reference for library operations and media preparation. The live `tools
 
 ## Elements
 
-- To browse reusable subjects, call `element_list` and show the returned `id` and `name`. The list may not include the resource type; call `element_get(id)` before reuse, update, or generation. If a name is ambiguous, show candidates and ask the user to choose. Do not guess an ID.
+- To browse reusable subjects, call `element_list` and show the returned `id` and `name`. The list may not include the resource type; call `element_get(id)` before reuse, update, or generation, and reuse the retrieved `element_get` result within the session without redundant queries. If a name is ambiguous, show candidates and ask the user to choose. Do not guess an ID.
 - To create an Element, require an explicit request to save a reusable subject. Collect its name, description, tags, and resources, then validate the complete resource object against the [MCP contract](mcp-contract.md) before calling `element_create`. Do not create an Element automatically for an ordinary reference-image generation.
 - To update an Element, call `element_get` first and merge the requested changes into the complete `name`, `description`, `resource`, and `tags`. Preserve fields the user did not change, including the existing image `resource.cover`. Treat `secondary[]` as a full replacement: preserve unmodified secondary images and keep the provider's 1–3 image constraint when declared.
 - Do not silently convert an image Element into a video Element or vice versa. If replacing a cover requires delete-and-recreate, explain that the ID will change and obtain explicit authorization before deleting.

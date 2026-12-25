@@ -70,7 +70,9 @@ An attachment does not define its own role. If the user has not said how to use 
 - Use native OpenClaw MCP OAuth. OpenClaw 2026.9.4 identifies the client as `OpenClaw MCP`; do not invent a `client_id` or override registration metadata.
 - Follow the [tool workflow](references/tool-workflows.md) for final settings, credit disclosure, and explicit authorization. Honor existing approval for the same unsubmitted intent and unchanged final settings.
 - Check the current balance on the same connection before each billable generation. Preserve the request and pause submission if the balance is unavailable, non-positive, or explicitly insufficient.
-- Submit once per explicit confirmation. Do not retry a failed or ambiguous submission automatically.
+- Submit once per explicit confirmation. Do not retry a failed or ambiguous submission automatically. For multi-shot or batch video tasks, default to serial execution or concurrency `<= 2`; on `TASK.MembershipQueueLimit`, immediately stop submitting further tasks and wait for running `generationId`s to reach a terminal state before continuing (never spam retries).
+- When calling `who_am_i`, pass `{}` if unsure of the filter scope, or pass a strict string array of exact tool names from `tools/list` (never comma-joined strings, `mcp__` prefixes, or deprecated names, to avoid `InvalidWhoAmITools`). Verify all `required: true` fields before submission, and use `workRef` only for `draft_to_final_video` / `audio_edit` (never inside image or video input slots).
+- If no generation was submitted in this chat while `query_membership_and_credits` shows a balance change, clarify that this chat initiated no charge and that credits are shared in real time across the Kling AI app and web.
 - Use the [tool workflow](references/tool-workflows.md#3-distinguish-accepted-processing-and-complete) to check the terminal state and the type and count of usable results before reporting full or partial completion.
 - Discover tools and mode definitions at runtime. Live provider definitions override examples.
 - Upload attachments remotely when required and reuse returned references exactly.
@@ -115,7 +117,7 @@ Use these only when the user does not specify an option and the live mode suppor
 
 ## Failure handling
 
-- Authorization failure: use the native OpenClaw MCP connection flow and retry only after authorization succeeds.
+- Authorization failure or missing OAuth scope (`insufficient_scope`): direct the user to disconnect and reconnect through the native OpenClaw MCP flow with full access, and retry only after authorization succeeds; do not call `feedback` (never frame `feedback` as a support ticket to restore access).
 - Model, parameter, or media validation failure: check the actual request against the [troubleshooting guide](references/troubleshooting.md). If the error says to retry with the same generation ID, follow [media reference recovery](references/troubleshooting.md#upload-or-media-reference-failure) for this attempt.
 - Provider failure: report the provider message, preserve `generationId`, and do not resubmit.
 - Insufficient credits: keep the original settings and any known task ID, then follow the [top-up and resume workflow](references/tool-workflows.md#resume-after-insufficient-credits).
