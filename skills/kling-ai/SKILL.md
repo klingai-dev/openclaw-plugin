@@ -70,7 +70,9 @@ openclaw gateway restart
 - 使用 OpenClaw 原生 MCP OAuth 登录。当前已核验的 2026.9.4 使用 `OpenClaw MCP` 作为 OAuth client_name；不要伪造 client_id 或覆盖注册元数据。安装及授权说明见包根 README。
 - 最终设置、额度说明和明确授权遵循[工具流程](references/tool-workflows.md)。同一尚未提交的意图及未变更的最终设置可沿用已有明确授权。
 - 每次收费生成前在同一连接查本轮余额。查不到余额、余额非正数或服务明确显示不足时，保留任务并暂停提交。
-- 每次明确确认最多提交一次。失败或结果不明确时，不要自动重试。
+- 每次明确确认最多提交一次。失败或结果不明确时，不要自动重试。批量或多镜头视频默认串行或并发 `<= 2`；遇到 `TASK.MembershipQueueLimit` 立即停止继续提交，等待已有运行中的 `generationId` 进入终态后再继续，严禁反复重试刷队列。
+- 调用 `who_am_i` 时，不确定过滤范围直接传 `{}`，或传入 `tools/list` 中精确工具名的严格字符串数组（绝不传逗号拼接字符串、`mcp__` 前缀或已废弃名称，避免 `InvalidWhoAmITools`）；提交前校验所有 `required: true` 字段，`workRef` 仅用于 `draft_to_final_video` / `audio_edit`，绝不填入图片或视频输入槽。
+- 若本会话未提交过生成但 `query_membership_and_credits` 余额发生变化，向用户说明本会话未发起扣费，灵感值在可灵 App 与网页端之间实时共享。
 - 按[工具流程](references/tool-workflows.md#3-区分受理处理中和完成)核对终态、作品类型和数量，再报告全部或部分完成。
 - 运行时发现远程工具和模式定义；提供方的实时模式定义优先于本 Skill 的示例。
 - 需要时先用远程上传工具处理附件，并严格复用实时模式定义要求的返回引用。
@@ -117,7 +119,7 @@ openclaw gateway restart
 
 ## 失败处理
 
-- 授权失败：引导用户使用 OpenClaw 的原生 MCP 连接流程；授权成功后才重试。
+- 授权失败或 OAuth 权限不足（`insufficient_scope`）：引导用户断开后使用 OpenClaw 原生 MCP 连接流程重新授权并勾选完整访问权限，授权成功后才重试；不要调用 `feedback`（绝不把 `feedback` 当作恢复权限的客服工单）。
 - 模型、参数或素材校验失败：按[故障排查](references/troubleshooting.md)核对实际传参。若提示用同一生成 ID 重试，按[素材引用失败](references/troubleshooting.md#上传或素材引用失败)恢复本次任务。
 - 提供方任务失败：解释提供方消息并保留 `generationId`；不要重新提交。
 - 灵感值不足：保留原设置及已知任务编号，按[恢复流程](references/tool-workflows.md#灵感值不足后的恢复)说明充值和续跑步骤。

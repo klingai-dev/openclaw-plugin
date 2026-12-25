@@ -4,7 +4,7 @@
 
 由操作者按包根 README 使用 `openclaw mcp add` 配置唯一的 `kling-ai` 服务，再执行 `openclaw mcp login kling-ai`。OpenClaw 2026.9.4 的 `mcp login` 从操作员管理的 MCP 配置读取目标；插件清单中的同名服务仍用于 Agent Runtime。使用 `openclaw plugins inspect kling-ai` 检查 Bundle，再用 `openclaw mcp doctor kling-ai --probe` 检查已保存的连接。不要请求 API key、token、cookie 或完整授权头。
 
-当前本机 OpenClaw 2026.9.4 使用 `OpenClaw MCP` 作为动态注册 client_name。若服务端拒绝注册或回调，报告脱敏错误；不要编造 client_id、oauth_resource、scope 或另建授权代理。
+当前本机 OpenClaw 2026.9.4 使用 `OpenClaw MCP` 作为动态注册 client_name。若服务端拒绝注册或回调，报告脱敏错误；不要编造 client_id、oauth_resource、scope 或另建授权代理。若触发 OAuth 权限不足（`insufficient_scope`），引导用户断开连接并重新授权时授予完整访问权限，不要调用 `feedback`（绝不把 `feedback` 当作恢复权限的客服工单）。
 
 ## 任务与结果
 
@@ -12,11 +12,12 @@
 
 App 已挂载时由 App 刷新，模型不重复查询；没有 App 时返回文本回落，按[归一化结果](tool-workflows.md#5-归一化结果)交付主结果链接。不要把视频封面当成视频，不把受理状态当成完成。历史素材链接可能过期，按实时工具契约刷新已有任务结果；无法恢复时要求重新提供素材。
 
-生成队列已满时，按服务返回说明是否排队并保留设置和已知编号；用户要求继续时先处理已知原任务。查询遇到限流时返回编号和最近一次确认的状态，结束本轮查询。灵感值不足时按[恢复流程](tool-workflows.md#灵感值不足后的恢复)区分提交前暂停、服务明确拒绝和状态待确认。
+生成队列已满（`TASK.MembershipQueueLimit`）时，批量或多镜头视频默认串行或并发 `<= 2`，立即停止继续提交后续任务，等待已有运行中的 `generationId` 进入终态后再继续，严禁反复重试；按服务返回说明是否排队并保留设置和已知编号。查询遇到限流（`RateLimitExceeded` / 429）时，图片/音频查询间隔 `>= 5–8s`、视频首查及后续间隔 `>= 15s`，触发限流至少等待 `>= 20s` 再复查，连续限流则停止查询并返回编号和最近一次确认的状态。灵感值不足时按[恢复流程](tool-workflows.md#灵感值不足后的恢复)区分提交前暂停、服务明确拒绝和状态待确认；若本会话未提交过生成但 `query_membership_and_credits` 余额变化，说明本会话未发起扣费，灵感值在可灵 App 与网页端之间实时共享。
 
 ## 参数或规格校验失败
 
-- 检查实际请求的顶层 `model` 是否缺失或为空，再对照实时定义检查 `arguments[]` 中的必填参数及 `inputs[]` 槽位。`image_1` 与 `first_image` 以所选模型声明为准。
+- 触发 `InvalidWhoAmITools` 时，检查 `who_am_i` 的 `tools` 参数：不确定过滤范围直接传 `{}`，需要过滤时仅传入 `tools/list` 中精确工具名的严格字符串数组（绝不传逗号拼接字符串、`mcp__` 前缀或已废弃名称）。
+- 检查实际请求的顶层 `model` 是否缺失或为空，再对照实时定义检查所有 `required: true` 字段（`arguments[]` 必填参数及 `inputs[]` 槽位），避免 `InvalidParameter`。`image_1` 与 `first_image` 以所选模型声明为准；`workRef` 仅用于 `draft_to_final_video` / `audio_edit` 的 `source_work`，绝不填入图片或视频输入槽。
 - 规格被拒绝时，用同一连接刷新对应入口及模型的 `who_am_i`，比对实际提交值、枚举和适用条件。提交值符合实时声明仍被拒绝时，记录脱敏字段和 `taskTraceId`。用户明确指定的规格不可用时请用户选择，不静默降档或重提。
 - 排查字段变化时，比较同一轮可取得的模型原始工具参数、OpenClaw 实际 MCP 请求及当轮工具 Schema 的 `required`，标记缺失的采样点。只保留脱敏信息。
 

@@ -2,7 +2,7 @@
   "id": "kling-ai",
   "name": "Kling AI",
   "description": "🔥 支持可灵 4.5 Preview（3–45 秒电影级音画同出、样片转正片、多图参考）— 通过官方可灵 MCP 一站式创作可灵图片 4.0（含连续组图）、可灵 4.5 Preview / 4.0 / 4.0 Flash 视频与可灵 Audio 1.0 音频，支持主体库与动作控制。",
-  "version": "1.1.40",
+  "version": "1.1.41",
   "categories": ["media"],
   "activation": {
     "onStartup": true
